@@ -109,24 +109,27 @@
   <section id="xp-spectra-sample">
     <h2><a href="#xp-spectra-sample">XP spectra sample</a></h2>
     <p>
-      Ten randomly sampled quasars from the DR4 candidate table, with their
-      low-resolution BP/RP mean spectra reconstructed and calibrated onto the
-      absolute scale. Each curve is flux in W nm<sup>-1</sup> m<sup>-2</sup>
-      against wavelength in nm.
+      Ten bright quasars (G &lt; 19) sampled from the DR4 candidate table, shown
+      in a 5&times;2 grid. Each panel is the calibrated BP/RP mean spectrum —
+      flux in W nm<sup>-1</sup> m<sup>-2</sup> against wavelength in nm — with
+      the Gaia quasar redshift (<code>redshift_qsoc</code>) and G magnitude
+      labelled in the title.
     </p>
     <figure>
-      <img src="plots/xp_spectra_sample.png" alt="Ten calibrated Gaia DR4 XP mean spectra of random quasar candidates">
-      <figcaption>Figure 2. Calibrated Gaia DR4 XP mean spectra for ten randomly
-      chosen quasar candidates.</figcaption>
+      <img src="plots/xp_spectra_bright.png" alt="Ten calibrated Gaia DR4 XP spectra of bright quasar candidates, each labelled with redshift">
+      <figcaption>Figure 2. Calibrated Gaia DR4 XP mean spectra for ten bright
+      (G &lt; 19) quasar candidates, each panel annotated with its
+      <code>redshift_qsoc</code>.</figcaption>
     </figure>
     <p>
       The spectra come from the <code>XpContinuousMeanSpectrum</code> table,
       which stores each spectrum as coefficients of a B-spline basis (51 bases
-      for BP, 55 for RP) rather than a direct flux array. The coefficients were
-      matched to the candidate <code>source_id</code>s and converted to
-      calibrated flux with
-      <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>. The
-      BP and RP contributions are merged into a single spectrum per source.
+      for BP, 55 for RP) rather than a direct flux array. Coefficients were
+      matched to the candidate <code>source_id</code>s and converted with
+      <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>,
+      merging BP and RP into a single spectrum per source. G magnitudes and
+      redshifts are from <code>quaia_parent_dr4-result.fits</code>
+      (<code>phot_g_mean_mag</code>, <code>redshift_qsoc</code>).
     </p>
   </section>
 
