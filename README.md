@@ -11,6 +11,20 @@ Raw inputs live in `data/` (symlink to `$SCRATCH/quaia2.0/data`).
 |------|----------|-------|
 | `gaia_dr4_qso_candidates.fits` | raw `gaiadr4.qso_candidates` (59 cols, 5,370,820 rows) | full QSO-candidate table; no `gaia_source` photometry/astrometry |
 | `quaia_parent_dr4-result.fits` | `qso_candidates` JOIN `gaia_source` (23 cols, 4,997,731 rows) | the "parent" sample the pipeline runs on |
+| `gaia_dr3_qso_candidates.fits.gz` | DR3 `qso_candidates` JOIN `gaia_source` (22 cols, 6,649,162 rows) | copied from `gaia-quasars-lss` for DR3/DR4 comparisons |
+| `dr3_neighbourhood_candidates-result.fits` | DR4->DR3 `source_id` mapping (via `gaiadr4.dr3_neighbourhood`) restricted to DR4 candidates | produced by `code/extract_dr3_neighbourhood.py` |
+
+### DR3 / DR4 cross-match (important)
+
+Gaia `source_id` is **not** stable across data releases: identifiers can be
+merged, split, or reassigned during DR4 processing. To match DR3 and DR4
+sources you must use the `gaiadr4.dr3_neighbourhood` table
+(`source_id` ↔ `dr3_source_id`, with a `probable_match` flag), not a raw
+`source_id` intersection. See
+`queries/dr3_neighbourhood.sql` (archive query) and
+`code/extract_dr3_neighbourhood.py` (reads the local Oak mirror at
+`/oak/stanford/projects/c4u/data/gaia/dr4/Cross_match/Dr3Neighbourhood`).
+`code/compare_dr3_dr4_candidates.py` uses this mapping to compute the overlap.
 
 ### Provenance
 

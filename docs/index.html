@@ -56,6 +56,7 @@
     <strong>Contents</strong>
     <ul>
       <li><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></li>
+      <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
       <!-- Add a <li><a href="#new-section-id">Section title</a></li> here for each new section -->
     </ul>
   </nav>
@@ -83,18 +84,49 @@
       and DR4 (<code>gaia_dr4_qso_candidates.fits</code>, the raw
       <code>gaiadr4.qso_candidates</code> table).
     </p>
+    <p>
+      <strong>Cross-matching note:</strong> Gaia <code>source_id</code> is not
+      stable across data releases (identifiers can be merged, split, or
+      reassigned), so the DR3/DR4 overlap is computed from the
+      <code>gaiadr4.dr3_neighbourhood</code> table rather than a raw
+      <code>source_id</code> intersection. See
+      <code>queries/dr3_neighbourhood.sql</code>.
+    </p>
     <figure>
-      <img src="plots/dr3_dr4_candidates_comparison.png" alt="DR3 vs DR4 quasar candidates redshift distributions and source-id overlap">
-      <figcaption>Figure 1. Redshift distribution (left) and source-id overlap
+      <img src="plots/dr3_dr4_candidates_comparison.png" alt="DR3 vs DR4 quasar candidates redshift distributions and source-level overlap">
+      <figcaption>Figure 1. Redshift distribution (left) and source-level overlap
       (right) for the DR3 and DR4 quasar candidate tables.</figcaption>
     </figure>
     <p>
-      <strong>Counts:</strong> DR3 has <code>6,649,162</code> candidates, DR4
-      has <code>5,370,820</code>, with <code>2,250,053</code> source IDs shared
-      between the two (DR3-only <code>4,399,109</code>, DR4-only
-      <code>3,120,767</code>). The redshift distributions are broadly similar,
-      though DR4 reports slightly more low-redshift candidates and a somewhat
-      different normalization.
+      <strong>Counts:</strong> DR3 has <code>6,649,162</code> candidates and DR4
+      has <code>5,370,820</code>. The overlap shown is derived from
+      <code>dr3_neighbourhood</code> (see the note above); the redshift
+      distributions are broadly similar, though DR4 reports slightly more
+      low-redshift candidates and a somewhat different normalization.
+    </p>
+  </section>
+
+  <section id="xp-spectra-sample">
+    <h2><a href="#xp-spectra-sample">XP spectra sample</a></h2>
+    <p>
+      Ten randomly sampled quasars from the DR4 candidate table, with their
+      low-resolution BP/RP mean spectra reconstructed and calibrated onto the
+      absolute scale. Each curve is flux in W nm<sup>-1</sup> m<sup>-2</sup>
+      against wavelength in nm.
+    </p>
+    <figure>
+      <img src="plots/xp_spectra_sample.png" alt="Ten calibrated Gaia DR4 XP mean spectra of random quasar candidates">
+      <figcaption>Figure 2. Calibrated Gaia DR4 XP mean spectra for ten randomly
+      chosen quasar candidates.</figcaption>
+    </figure>
+    <p>
+      The spectra come from the <code>XpContinuousMeanSpectrum</code> table,
+      which stores each spectrum as coefficients of a B-spline basis (51 bases
+      for BP, 55 for RP) rather than a direct flux array. The coefficients were
+      matched to the candidate <code>source_id</code>s and converted to
+      calibrated flux with
+      <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>. The
+      BP and RP contributions are merged into a single spectrum per source.
     </p>
   </section>
 
