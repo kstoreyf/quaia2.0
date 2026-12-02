@@ -120,17 +120,29 @@ def main():
                         0.0, 1.0))
             seps_arcsec = (seps * u.rad).to(u.arcsec).value
             k = np.argmin(seps_arcsec)
-            keep_ci.append(lo + j)
+            keep_ci.append(j)
             keep_di.append(idxs[k])
             keep_sep.append(seps_arcsec[k])
             keep_n.append(len(idxs))
 
-        out = Table()
-        out['source_id'] = chunk['source_id'][np.asarray(keep_ci) - lo]
-        out['ra'] = chunk['ra'][np.asarray(keep_ci) - lo]
-        out['dec'] = chunk['dec'][np.asarray(keep_ci) - lo]
+        ci = np.asarray(keep_ci, dtype=int)
+        di = np.asarray(keep_di, dtype=int)
 
-        di = np.asarray(keep_di)
+        out = Table(names=['source_id', 'ra', 'dec', 'desi_targetid', 'desi_z',
+                           'desi_zwarn', 'desi_spectype', 'desi_ra',
+                           'desi_dec', 'sep_arcsec', 'n_match'],
+                    dtype=['i8', 'f8', 'f8', 'i8', 'f8', 'i8', 'U5', 'f8',
+                           'f8', 'f8', 'i8'])
+        if len(ci) == 0:
+            print(f'  matches in chunk: 0', flush=True)
+            out.write(fn_chunk, overwrite=True)
+            outs.append(out)
+            continue
+
+        out['source_id'] = chunk['source_id'][ci]
+        out['ra'] = chunk['ra'][ci]
+        out['dec'] = chunk['dec'][ci]
+
         out['desi_targetid'] = desi_qn['TARGETID'][di]
         out['desi_z'] = desi_qn['Z'][di]
         out['desi_zwarn'] = desi_qn['ZWARN'][di]

@@ -31,7 +31,7 @@ def main():
 
     # --- redshift histogram -----------------------------------------------
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.hist(z, bins=np.linspace(0, 6.5, 66), color="#0072b2", edgecolor="black", lw=0.3)
+    ax.hist(z, bins=np.linspace(0, 6.5, 66), histtype="step", color="black", lw=1.5)
     ax.set_xlabel("Redshift $z_\\mathrm{QSOC}$")
     ax.set_ylabel("Number of candidates")
     ax.set_title(f"DR4 QSO candidates — redshift ({len(z):,} with z)")
@@ -41,8 +41,9 @@ def main():
 
     # --- G magnitude histogram --------------------------------------------
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.hist(g, bins=np.linspace(g.min(), g.max(), 66), color="#d1495b",
-            edgecolor="black", lw=0.3)
+    ax.hist(g, bins=np.linspace(g.min(), g.max(), 66), histtype="step",
+            color="black", lw=1.5)
+    ax.set_yscale("log")
     ax.set_xlabel("$G$ (phot_g_mean_mag)")
     ax.set_ylabel("Number of candidates")
     ax.set_title(f"DR4 QSO candidates — G magnitude ({len(g):,})")

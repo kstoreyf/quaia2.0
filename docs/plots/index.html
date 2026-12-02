@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quaia 2.0 — plot gallery</title>
+  <style>
+    :root { --fg:#1a1a1a; --muted:#666; --bg:#fff; --rule:#e5e5e5; --accent:#0b5fff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--fg); background:var(--bg); line-height:1.5; }
+    .wrap { max-width:1000px; margin:0 auto; padding:1.5rem; }
+    header { border-bottom:1px solid var(--rule); padding-bottom:.5rem; margin-bottom:1rem; display:flex; align-items:baseline; gap:1rem; flex-wrap:wrap; }
+    header h1 { margin:0; font-size:1.4rem; }
+    #count { color:var(--muted); font-size:.9rem; }
+    figure { margin:0 0 2rem; }
+    figure img { display:block; max-width:100%; height:auto; border:1px solid var(--rule); border-radius:4px; }
+    figcaption { font-size:.85rem; color:var(--muted); margin-top:.4rem; word-break:break-all; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quaia 2.0 — plot gallery</h1>
+    <span id="count"></span>
+    <span style="color:var(--muted);font-size:.85rem;">auto-refresh every 2s · save new PNGs into <code>docs/plots/</code> and they appear here</span>
+  </header>
+  <div id="gallery"></div>
+</div>
+<script>
+  async function list() {
+    const res = await fetch("/list.json");
+    const names = await res.json();
+    document.getElementById("count").textContent = names.length + " plot(s)";
+    const g = document.getElementById("gallery");
+    g.innerHTML = names.map(n =>
+      `<figure><img src="${n}" alt="${n}"><figcaption>${n}</figcaption></figure>`
+    ).join("");
+  }
+  list();
+  setInterval(list, 2000);
+</script>
+</body>
+</html>
