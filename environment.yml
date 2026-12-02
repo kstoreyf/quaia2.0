@@ -1,0 +1,19 @@
+name: quaia
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - astropy
+  - healpy
+  - scikit-learn
+  - dustmaps
+  - george
+  - h5py
+  - ipykernel
+  - pip
+  - pip:
+    - GaiaXPy
