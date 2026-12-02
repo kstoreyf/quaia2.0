@@ -55,7 +55,8 @@
   <nav class="toc">
     <strong>Contents</strong>
     <ul>
-      <li><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></li>
+      <li><a href="#qso-candidates-overview">QSO candidates overview</a></li>
+      <!-- <li><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></li> -->
       <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
       <!-- Add a <li><a href="#new-section-id">Section title</a></li> here for each new section -->
     </ul>
@@ -75,6 +76,33 @@
        Remember to also add a link in the Contents list above.
        ============================================================ -->
 
+  <section id="qso-candidates-overview">
+    <h2><a href="#qso-candidates-overview">QSO candidates overview</a></h2>
+    <p>
+      Basic exploration of the DR4 QSO candidates. Plots are made from the
+      parent table (<code>quaia_parent_dr4-result.fits</code>, the
+      <code>qso_candidates</code> JOIN <code>gaia_source</code> sample), since
+      the raw <code>gaiadr4.qso_candidates</code> table carries neither
+      coordinates nor Gaia photometry.
+    </p>
+    <figure>
+      <img src="plots/qso_candidates_redshift.png" alt="Redshift distribution of DR4 QSO candidates">
+      <figcaption>Figure 1. Redshift (<code>redshift_qsoc</code>) distribution of
+      the DR4 QSO candidates (4,362,509 sources with a reported redshift).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/qso_candidates_gmag.png" alt="G magnitude distribution of DR4 QSO candidates">
+      <figcaption>Figure 2. Gaia G-band magnitude (<code>phot_g_mean_mag</code>)
+      distribution of the DR4 QSO candidates (4,997,731 sources).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/qso_candidates_skydensity.png" alt="All-sky density of DR4 QSO candidates">
+      <figcaption>Figure 3. All-sky density of the DR4 QSO candidates (HEALPix
+      nside=64, equatorial, log scale).</figcaption>
+    </figure>
+  </section>
+
+  <!--
   <section id="dr3-dr4-candidates">
     <h2><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></h2>
     <p>
@@ -94,7 +122,7 @@
     </p>
     <figure>
       <img src="plots/dr3_dr4_candidates_comparison.png" alt="DR3 vs DR4 quasar candidates redshift distributions and source-level overlap">
-      <figcaption>Figure 1. Redshift distribution (left) and source-level overlap
+      <figcaption>Figure 4. Redshift distribution (left) and source-level overlap
       (right) for the DR3 and DR4 quasar candidate tables.</figcaption>
     </figure>
     <p>
@@ -105,6 +133,7 @@
       low-redshift candidates and a somewhat different normalization.
     </p>
   </section>
+  -->
 
   <section id="xp-spectra-sample">
     <h2><a href="#xp-spectra-sample">XP spectra sample</a></h2>
@@ -117,7 +146,7 @@
     </p>
     <figure>
       <img src="plots/xp_spectra_bright.png" alt="Ten calibrated Gaia DR4 XP spectra of bright quasar candidates, each labelled with redshift">
-      <figcaption>Figure 2. Calibrated Gaia DR4 XP mean spectra for ten bright
+      <figcaption>Figure 5. Calibrated Gaia DR4 XP mean spectra for ten bright
       (G &lt; 19) quasar candidates, each panel annotated with its
       <code>redshift_qsoc</code>.</figcaption>
     </figure>
