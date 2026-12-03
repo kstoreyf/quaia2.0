@@ -93,12 +93,13 @@ def main():
 
     # 2. DESI Z vs Gaia redshift_qsoc --------------------------------------
     fig, ax = plt.subplots(figsize=(6, 5.5))
-    h = ax.hist2d(z_qsoc[ok], z_desi[ok], bins=120,
-                  range=[[0, 5], [0, 5]], cmap='Oranges', cmin=1)
+    h = ax.hist2d(z_desi[ok], z_qsoc[ok], bins=120,
+                  range=[[0, 5], [0, 5]], cmap='Oranges', cmin=1,
+                  norm=matplotlib.colors.LogNorm())
     ax.plot([0, 5], [0, 5], color='black', lw=1, ls='--')
-    ax.set_xlabel(r'Gaia $z_{\mathrm{qsoc}}$ (photometric)', color=GAIA)
-    ax.set_ylabel(r'DESI $z$ (spectroscopic)', color=DESI)
-    ax.set_title('DESI z vs Gaia candidate redshift')
+    ax.set_xlabel(r'DESI $z$ (spectroscopic)', color=DESI)
+    ax.set_ylabel(r'Gaia $z_{\mathrm{qsoc}}$ (photometric)', color=GAIA)
+    ax.set_title('Gaia candidate redshift vs DESI z')
     ax.set_aspect('equal')
     fig.colorbar(h[3], ax=ax, label='log N')
     fig.tight_layout()
@@ -122,6 +123,18 @@ def main():
     ax.set_title('Redshift residual (spectroscopic - photometric)')
     fig.tight_layout()
     fig.savefig(f'{PLOTS}/desi_xmatch_dz_hist.png', dpi=130)
+    plt.close(fig)
+
+    # 3b. wide residual histogram (full residual range) --------------------
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.hist(dz_clip, bins=400, histtype='step', color=DESI, linewidth=1.5,
+            log=True)
+    ax.axvline(0, color='black', ls='--', lw=1)
+    ax.set_xlabel(r'$z_{\mathrm{DESI}} - z_{\mathrm{qsoc}}$')
+    ax.set_ylabel('number of matches')
+    ax.set_title('Redshift residual (wide range)')
+    fig.tight_layout()
+    fig.savefig(f'{PLOTS}/desi_xmatch_dz_hist_wide.png', dpi=130)
     plt.close(fig)
 
     # 4. outlier fraction ---------------------------------------------------
@@ -151,7 +164,7 @@ def main():
                   rf'$f(|z-z_{{\mathrm{{DESI}}}}|/(1+z_{{\mathrm{{DESI}}}}))'
                   rf'>dz_{{\mathrm{{thresh}}}})$')
     ax.set_xlim(G_maxs.min(), G_maxs.max())
-    ax.set_ylim(0.0, 1.0)
+    ax.set_ylim(0.0, 0.5)
     ax.legend(frameon=False)
     ax.set_title('Outlier fraction vs cumulative G limit')
     fig.tight_layout()

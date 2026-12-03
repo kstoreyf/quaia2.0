@@ -4,11 +4,10 @@ import os, json, http.server, socketserver
 PORT = 8899
 ROOT = "/home/users/kstoreyf/quaia2.0/docs/plots"
 
+os.chdir(ROOT)
+
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **kw):
-        super().__init__(*a, directory=ROOT, **kw)
-
     def do_GET(self):
         if self.path == "/list.json":
             files = []
@@ -24,13 +23,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         else:
-            super().do_GET()
+            super(Handler, self).do_GET()
 
     def log_message(self, fmt, *args):
         pass
 
 
 socketserver.ThreadingTCPServer.allow_reuse_address = True
-with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler) as httpd:
-    print("hostname=%s port=%d serving=%s" % (os.popen("hostname").read().strip(), PORT, ROOT), flush=True)
-    httpd.serve_forever()
+httpd = socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler)
+print("hostname=%s port=%d serving=%s" % (os.popen("hostname").read().strip(), PORT, ROOT), flush=True)
+httpd.serve_forever()
