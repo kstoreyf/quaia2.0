@@ -28,13 +28,18 @@
   <div id="gallery"></div>
 </div>
 <script>
+  let lastKey = null;
   async function list() {
     const res = await fetch("/list.json");
-    const names = await res.json();
-    document.getElementById("count").textContent = names.length + " plot(s)";
+    const items = await res.json();
+    const key = items.map(f => f.name + ":" + f.mtime).join("|");
+    if (key === lastKey) return;
+    lastKey = key;
+    const v = Math.max(...items.map(f => f.mtime), 0);
+    document.getElementById("count").textContent = items.length + " plot(s)";
     const g = document.getElementById("gallery");
-    g.innerHTML = names.map(n =>
-      `<figure><img src="${n}" alt="${n}"><figcaption>${n}</figcaption></figure>`
+    g.innerHTML = items.map(f =>
+      `<figure><img src="${f.name}?v=${v}" alt="${f.name}"><figcaption>${f.name}</figcaption></figure>`
     ).join("");
   }
   list();

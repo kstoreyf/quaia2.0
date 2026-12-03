@@ -4,14 +4,16 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from astropy.table import Table
 
 """
 make_desi_xmatch_plots.py
 
 Sanity-check plots for the DESI DR1 x Gaia DR4 quasar-candidate cross-match
-(gaia_dr4_qso_candidates_xdesi.fits).  Generates PNGs into docs/plots/ and
-prints summary statistics to stdout.
+(gaia_dr4_qso_candidates_xdesi.fits), with the DR3 cross-match
+(gaia_dr3_qso_candidates_xdesi.fits) added for comparison.  Generates PNGs
+into docs/plots/ and prints summary statistics to stdout.
 """
 
 DATA = '/scratch/users/kstoreyf/quaia2.0/data'
@@ -20,21 +22,39 @@ PLOTS = '/home/users/kstoreyf/quaia2.0/docs/plots'
 FN_X = f'{DATA}/gaia_dr4_qso_candidates_xdesi.fits'
 FN_PARENT = f'{DATA}/quaia_parent_dr4-result.fits'
 
+FN_X3 = f'{DATA}/gaia_dr3_qso_candidates_xdesi.fits'
+FN_PARENT3 = f'{DATA}/gaia_dr3_qso_candidates.fits'
+
+FN_XQ = f'{DATA}/quaia_G20.5_xdesi.fits'
+FN_QUAIA = f'{DATA}/quaia_G20.5.fits'
+
 # Plotting conventions (docs/PLOTTING.md): Gaia = black, DESI = burnt orange.
 GAIA = '#000000'
 DESI = '#cc5500'
+DR3 = '#1f77b4'   # DR3 comparison line (blue)
+QUAIA = '#808080'  # original Quaia (G < 20.5) line (grey)
 
 
-def load_parent():
-    parent = Table.read(FN_PARENT, memmap=True)
-    parent.keep_columns(['source_id', 'redshift_qsoc', 'phot_g_mean_mag'])
+def merge_parent(xmatch, fn, zcol='redshift_qsoc'):
+    """Merge a photometric redshift column and phot_g_mean_mag from `fn` onto
+    `xmatch` by source_id.  Returns z_phot, g_arr arrays aligned to xmatch
+    rows (NaN where unmatched)."""
+    parent = Table.read(fn, memmap=True)
+    parent.keep_columns(['source_id', zcol, 'phot_g_mean_mag'])
     sid = np.asarray(parent['source_id'], dtype=np.int64)
-    zq = np.asarray(parent['redshift_qsoc'], dtype=float)
+    zq = np.asarray(parent[zcol], dtype=float)
     g = np.asarray(parent['phot_g_mean_mag'], dtype=float)
     if not np.all(np.diff(sid) >= 0):
         order = np.argsort(sid)
         sid, zq, g = sid[order], zq[order], g[order]
-    return sid, zq, g
+    idx = np.searchsorted(sid, np.asarray(xmatch['source_id'], dtype=np.int64))
+    idx = np.clip(idx, 0, len(sid) - 1)
+    bad = sid[idx] != np.asarray(xmatch['source_id'], dtype=np.int64)
+    z_phot = zq[idx].astype(float)
+    g_arr = g[idx].astype(float)
+    z_phot[bad] = np.nan
+    g_arr[bad] = np.nan
+    return z_phot, g_arr
 
 
 def main():
@@ -79,14 +99,7 @@ def main():
     plt.close(fig)
 
     # merge parent columns --------------------------------------------------
-    sid, zq, gmag = load_parent()
-    idx = np.searchsorted(sid, np.asarray(x['source_id'], dtype=np.int64))
-    idx = np.clip(idx, 0, len(sid) - 1)
-    z_qsoc = zq[idx].astype(float)
-    g_arr = gmag[idx].astype(float)
-    bad = sid[idx] != np.asarray(x['source_id'], dtype=np.int64)
-    z_qsoc[bad] = np.nan
-    g_arr[bad] = np.nan
+    z_qsoc, g_arr = merge_parent(x, FN_PARENT)
 
     ok = np.isfinite(z_qsoc) & np.isfinite(z_desi)
     print(f'objects with finite z_qsoc and z_desi: {ok.sum()}')
@@ -141,32 +154,68 @@ def main():
     # Standard photo-z outlier metric: eta = |z_phot - z_spec| / (1 + z_spec)
     eta = np.abs(z_qsoc - z_desi) / (1.0 + z_desi)
     oketa = np.isfinite(eta)
+
+    # DR3 comparison
+    x3 = Table.read(FN_X3)
+    z_qsoc3, g_arr3 = merge_parent(x3, FN_PARENT3)
+    z_desi3 = np.asarray(x3['desi_z'], dtype=float)
+    eta3 = np.abs(z_qsoc3 - z_desi3) / (1.0 + z_desi3)
+    oketa3 = np.isfinite(eta3)
+
+    # Quaia (G < 20.5) comparison, using the specphotoz redshift
+    xq = Table.read(FN_XQ)
+    z_spz, g_arrq = merge_parent(xq, FN_QUAIA, zcol='redshift_spz')
+    z_desiq = np.asarray(xq['desi_z'], dtype=float)
+    etaq = np.abs(z_spz - z_desiq) / (1.0 + z_desiq)
+    oketaq = np.isfinite(etaq)
+
     dz_threshs = [0.01, 0.1, 0.2]
-    print('outlier fractions  eta = |z_qsoc - z_desi| / (1 + z_desi):')
+    print('outlier fractions  eta = |z_phot - z_desi| / (1 + z_desi):')
     for t in dz_threshs:
-        f = np.mean(eta[oketa] > t)
-        print(f'  threshold {t}: f_outlier = {f:.5f} '
-              f'({np.sum(eta[oketa] > t)} / {oketa.sum()})')
+        f4 = np.mean(eta[oketa] > t)
+        f3 = np.mean(eta3[oketa3] > t)
+        fq = np.mean(etaq[oketaq] > t)
+        print(f'  threshold {t}: DR4 = {f4:.5f} '
+              f'({np.sum(eta[oketa] > t)} / {oketa.sum()}), '
+              f'DR3 = {f3:.5f} ({np.sum(eta3[oketa3] > t)} / {oketa3.sum()}), '
+              f'Quaia = {fq:.5f} ({np.sum(etaq[oketaq] > t)} / {oketaq.sum()})')
 
     # outlier fraction vs cumulative G limit (following the sdss figures nb)
     okG = np.isfinite(eta) & np.isfinite(g_arr)
-    G_lo, G_hi = np.percentile(g_arr[okG], [0.5, 99.5])
+    okG3 = np.isfinite(eta3) & np.isfinite(g_arr3)
+    okGq = np.isfinite(etaq) & np.isfinite(g_arrq)
     G_maxs = np.arange(18.0, 21.01, 0.1)
+    G_maxs_q = G_maxs[G_maxs <= 20.0]
     lss = ['-', '--', ':']
     fig, ax = plt.subplots(figsize=(7, 4.5))
     for it, t in enumerate(dz_threshs):
-        f_out = np.array([np.mean(eta[okG][g_arr[okG] < Gm] > t)
-                          for Gm in G_maxs])
-        ax.plot(G_maxs, f_out, color=DESI, ls=lss[it], lw=2,
-                label=rf'$dz_{{\mathrm{{thresh}}}}={t}$')
+        f4 = np.array([np.mean(eta[okG][g_arr[okG] < Gm] > t)
+                       for Gm in G_maxs])
+        f3 = np.array([np.mean(eta3[okG3][g_arr3[okG3] < Gm] > t)
+                       for Gm in G_maxs])
+        fq = np.array([np.mean(etaq[okGq][g_arrq[okGq] < Gm] > t)
+                       for Gm in G_maxs_q])
+        ax.plot(G_maxs, f4, color=DESI, ls=lss[it], lw=2)
+        ax.plot(G_maxs, f3, color=DR3, ls=lss[it], lw=2)
+        ax.plot(G_maxs_q, fq, color=QUAIA, ls=lss[it], lw=2)
     ax.set_xlabel(r'$G_{\mathrm{max}}$')
     ax.set_ylabel('outlier fraction,\n'
                   rf'$f(|z-z_{{\mathrm{{DESI}}}}|/(1+z_{{\mathrm{{DESI}}}}))'
                   rf'>dz_{{\mathrm{{thresh}}}})$')
     ax.set_xlim(G_maxs.min(), G_maxs.max())
     ax.set_ylim(0.0, 0.5)
-    ax.legend(frameon=False)
     ax.set_title('Outlier fraction vs cumulative G limit')
+
+    sample_handles = [Line2D([], [], color=DESI, lw=2, label='DR4'),
+                      Line2D([], [], color=DR3, lw=2, label='DR3'),
+                      Line2D([], [], color=QUAIA, lw=2, label='Quaia')]
+    thresh_handles = [Line2D([], [], color='grey', ls=lss[it], lw=2,
+                             label=rf'$dz_{{\mathrm{{thresh}}}}={t}$')
+                      for it, t in enumerate(dz_threshs)]
+    leg1 = ax.legend(handles=sample_handles, loc='upper left', frameon=False)
+    ax.add_artist(leg1)
+    ax.legend(handles=thresh_handles, loc='upper right', frameon=False)
+
     fig.tight_layout()
     fig.savefig(f'{PLOTS}/desi_xmatch_outlier_fraction.png', dpi=130)
     plt.close(fig)

@@ -16,7 +16,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     p = os.path.join(ROOT, name)
                     files.append((os.path.getmtime(p), name))
             files.sort(reverse=True)
-            body = json.dumps([n for _, n in files]).encode()
+            body = json.dumps([{"name": n, "mtime": m} for m, n in files]).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))

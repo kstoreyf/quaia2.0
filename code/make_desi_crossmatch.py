@@ -128,17 +128,18 @@ def main():
         ci = np.asarray(keep_ci, dtype=int)
         di = np.asarray(keep_di, dtype=int)
 
-        out = Table(names=['source_id', 'ra', 'dec', 'desi_targetid', 'desi_z',
-                           'desi_zwarn', 'desi_spectype', 'desi_ra',
-                           'desi_dec', 'sep_arcsec', 'n_match'],
-                    dtype=['i8', 'f8', 'f8', 'i8', 'f8', 'i8', 'U5', 'f8',
-                           'f8', 'f8', 'i8'])
         if len(ci) == 0:
+            out = Table(names=['source_id', 'ra', 'dec', 'desi_targetid',
+                               'desi_z', 'desi_zwarn', 'desi_spectype',
+                               'desi_ra', 'desi_dec', 'sep_arcsec', 'n_match'],
+                        dtype=['i8', 'f8', 'f8', 'i8', 'f8', 'i8', 'U5', 'f8',
+                               'f8', 'f8', 'i8'])
             print(f'  matches in chunk: 0', flush=True)
             out.write(fn_chunk, overwrite=True)
             outs.append(out)
             continue
 
+        out = Table()
         out['source_id'] = chunk['source_id'][ci]
         out['ra'] = chunk['ra'][ci]
         out['dec'] = chunk['dec'][ci]

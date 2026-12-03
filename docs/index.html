@@ -58,6 +58,7 @@
       <li><a href="#qso-candidates-overview">QSO candidates overview</a></li>
       <!-- <li><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></li> -->
       <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
+      <li><a href="#xp-spectra-waterfall">XP spectra waterfall</a></li>
       <li><a href="#desi-crossmatch">DESI DR1 cross-match</a></li>
       <!-- Add a <li><a href="#new-section-id">Section title</a></li> here for each new section -->
     </ul>
@@ -207,11 +208,16 @@
     <figure>
       <img src="plots/desi_xmatch_outlier_fraction.png" alt="Outlier fraction of the Gaia redshift as a function of cumulative G magnitude limit">
       <figcaption>Figure 10. Outlier fraction
-      (&eta; = |z_qsoc &minus; z_DESI| / (1 + z_DESI)) as a function of the
+      (&eta; = |z_phot &minus; z_DESI| / (1 + z_DESI)) as a function of the
       cumulative G-magnitude limit, for thresholds
-      &eta; &gt; 0.01, 0.1, 0.2. The Gaia photometric redshifts have a large
-      outlier fraction at all magnitudes: 38.6%, 22.6% and 16.2% at the three
-      thresholds respectively.</figcaption>
+      &eta; &gt; 0.01, 0.1, 0.2. Burnt orange = DR4, blue = DR3, grey = the
+      original Quaia (G &lt; 20.5) catalog redshift
+      (<code>redshift_spz</code>, 303,781 matches), shown only up to
+      G = 20.0. The DR4 redshifts are
+      substantially better than DR3: at the three thresholds DR4 reaches
+      38.6%, 22.6%, 16.2% versus DR3's 50.5%, 41.8%, 38.1%. The Quaia
+      spec-photoz redshift reaches 40.1%, 17.5%, 9.0% &mdash; comparable to DR4
+      at the tightest threshold but with far fewer catastrophic outliers.</figcaption>
     </figure>
     <figure>
       <img src="plots/desi_xmatch_sky.png" alt="All-sky footprint of the DESI x Gaia candidate matches">
@@ -223,6 +229,28 @@
       <code>ZWARN = 0</code>; 97.8% are classified <code>SPECTYPE = QSO</code>
       (2.15% <code>GALAXY</code>, 0.055% <code>STAR</code>); and only 4.25% of
       candidates have more than one DESI object within 1&Prime;.
+    </p>
+  </section>
+
+  <section id="xp-spectra-waterfall">
+    <h2><a href="#xp-spectra-waterfall">XP spectra waterfall</a></h2>
+    <p>
+      The same DR4 calibrated XP spectra, stacked vertically and ordered by G
+      magnitude, to show how spectral quality degrades with faintness. Each
+      spectrum is normalized to its median flux and offset by a fixed step, so
+      the visible difference from top (bright, G &asymp; 16) to bottom (faint,
+      G &asymp; 21) is purely the signal-to-noise: smooth, well-defined
+      continuum and lines at the top collapse into noise at the bottom.
+    </p>
+    <figure>
+      <img src="plots/xp_spectra_waterfall.png" alt="Stacked Gaia DR4 XP spectra ordered by G magnitude">
+      <figcaption>Figure 3. Gaia DR4 XP spectra stacked by G magnitude
+      (bright &rarr; faint, top &rarr; bottom), color-coded by G.</figcaption>
+    </figure>
+    <p>
+      The colorbar gives the G magnitude (<code>phot_g_mean_mag</code>). This is
+      the "good to bad" view of the sample: 37 quasars spanning
+      G = 16.1&ndash;21.3, selected uniformly in magnitude.
     </p>
   </section>
 
