@@ -23,6 +23,8 @@ FILES=(
   gaia_candidates_full.fits
   quasars_sdss_xgaiaall_dr4.fits
   desi_qso_xgaia_dr4.fits
+  quaia2.0.0_G20.0.fits
+  quaia2.0.0_G20.5.fits
 )
 
 # Optionally sync only the files given as arguments:
