@@ -113,6 +113,18 @@
             <code>zwarn</code>, <code>targetid</code>.</td>
         </tr>
         <tr>
+          <td><code>gaia_dr4_qso_xp_spec_inprogress.parquet</code></td>
+          <td>2,560,712 / 5,350,691</td>
+          <td>3.9G</td>
+          <td>Gaia DR4 XP (BP/RP) spectral coefficients for the candidates — the
+            "spec" build (coefficients + errors, without the correlation matrices).
+            <strong>In progress</strong>: currently <strong>2,560,712</strong> of a
+            final <strong>5,350,691</strong> rows (every DR4 candidate with an
+            <code>xp_summary</code> entry; the other 20,129 of 5,370,820 candidates
+            have no XP). Calibrate with
+            <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>.</td>
+        </tr>
+        <tr>
           <td><code>quaia2.0.0_G20.0.fits</code></td>
           <td>791,303</td>
           <td>97M</td>

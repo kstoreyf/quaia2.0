@@ -6,6 +6,8 @@
 #
 # Run this on your LOCAL machine: it rsyncs FROM Sherlock TO here.
 # Interrupting is safe — rsync -P resumes partial transfers.
+# --checksum skips files whose *content* already matches, so re-running only
+# re-downloads files that actually changed (not just touched/regenerated).
 
 set -euo pipefail
 
@@ -33,11 +35,28 @@ if [[ $# -gt 0 ]]; then
   FILES=("$@")
 fi
 
+# The repo ships `data -> /scratch/...`, a symlink that's broken on any
+# non-Sherlock machine. Auto-replace only that specific link with a real
+# directory. Anything else — a valid symlink (running backwards on Sherlock),
+# a real directory, or an unrelated broken link (running in the wrong place) —
+# is left alone, so this can't delete anything by accident.
+if [ -L "$LOCAL_DIR" ] && [ ! -e "$LOCAL_DIR" ]; then
+  target="$(readlink "$LOCAL_DIR")"
+  case "$target" in
+    /scratch/*)
+      rm -f "$LOCAL_DIR"
+      ;;
+    *)
+      echo "error: $LOCAL_DIR is a broken symlink to '$target' (not the repo's /scratch link); remove it yourself and re-run" >&2
+      exit 1
+      ;;
+  esac
+fi
 mkdir -p "$LOCAL_DIR"
 
 for f in "${FILES[@]}"; do
   echo "==> ${f}"
-  rsync -avP "${HOST}:${REMOTE_DIR}/${f}" "$LOCAL_DIR/"
+  rsync -avP --checksum "${HOST}:${REMOTE_DIR}/${f}" "$LOCAL_DIR/"
 done
 
 echo "Synced ${#FILES[@]} file(s) to ${LOCAL_DIR}/"
