@@ -30,7 +30,7 @@ else
 fi
 
 FN_CAT="../data/quaia2.0.0_G${G_CUT}.fits"
-FN_SELFUNC="../data/selfuncs/selection_function_NSIDE64_G${G_CUT}${TAG}.fits"
+FN_SELFUNC="../data/selfuncs/selection_function2.0.0_NSIDE64_G${G_CUT}${TAG}.fits"
 
 echo "=== G cut ${G_CUT}  nozodi=${NOZODI}  tag='${TAG}' ==="
 echo "catalog: ${FN_CAT}"

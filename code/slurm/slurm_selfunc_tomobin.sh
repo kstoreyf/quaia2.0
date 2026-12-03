@@ -25,7 +25,7 @@ MAPS="dust stars m10 mcs unwise unwisescan mcsunwise zodi1.25 zodi3.4 zodi4.6"
 
 FN_CAT="../data/quaia2.0.0_G${G_CUT}_zbin${ZBIN}.fits"
 FN_PARENT="../data/quaia2.0.0_G${G_CUT}.fits"
-FN_SELFUNC="../data/selfuncs/selection_function_NSIDE64_G${G_CUT}_zbin${ZBIN}.fits"
+FN_SELFUNC="../data/selfuncs/selection_function2.0.0_NSIDE64_G${G_CUT}_zbin${ZBIN}.fits"
 
 echo "=== G cut ${G_CUT}  zbin ${ZBIN} ==="
 echo "catalog:  ${FN_CAT}"

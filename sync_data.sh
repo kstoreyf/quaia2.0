@@ -27,18 +27,18 @@ FILES=(
   desi_qso_xgaia_dr4.fits
   quaia2.0.0_G20.0.fits
   quaia2.0.0_G20.5.fits
-  selfuncs/selection_function_NSIDE64_G20.0.fits
-  selfuncs/selection_function_NSIDE64_G20.5.fits
-  selfuncs/selection_function_NSIDE64_G20.0_zbin0.fits
-  selfuncs/selection_function_NSIDE64_G20.0_zbin1.fits
-  selfuncs/selection_function_NSIDE64_G20.5_zbin0.fits
-  selfuncs/selection_function_NSIDE64_G20.5_zbin1.fits
-  selfunc_ypreds/y_pred_selection_function_NSIDE64_G20.0.fits
-  selfunc_ypreds/y_pred_selection_function_NSIDE64_G20.5.fits
-  selfunc_ypreds/y_pred_selection_function_NSIDE64_G20.0_zbin0.fits
-  selfunc_ypreds/y_pred_selection_function_NSIDE64_G20.0_zbin1.fits
-  selfunc_ypreds/y_pred_selection_function_NSIDE64_G20.5_zbin0.fits
-  selfunc_ypreds/y_pred_selection_function_NSIDE64_G20.5_zbin1.fits
+  selfuncs/selection_function2.0.0_NSIDE64_G20.0.fits
+  selfuncs/selection_function2.0.0_NSIDE64_G20.5.fits
+  selfuncs/selection_function2.0.0_NSIDE64_G20.0_zbin0.fits
+  selfuncs/selection_function2.0.0_NSIDE64_G20.0_zbin1.fits
+  selfuncs/selection_function2.0.0_NSIDE64_G20.5_zbin0.fits
+  selfuncs/selection_function2.0.0_NSIDE64_G20.5_zbin1.fits
+  selfunc_ypreds/y_pred_selection_function2.0.0_NSIDE64_G20.0.fits
+  selfunc_ypreds/y_pred_selection_function2.0.0_NSIDE64_G20.5.fits
+  selfunc_ypreds/y_pred_selection_function2.0.0_NSIDE64_G20.0_zbin0.fits
+  selfunc_ypreds/y_pred_selection_function2.0.0_NSIDE64_G20.0_zbin1.fits
+  selfunc_ypreds/y_pred_selection_function2.0.0_NSIDE64_G20.5_zbin0.fits
+  selfunc_ypreds/y_pred_selection_function2.0.0_NSIDE64_G20.5_zbin1.fits
   randoms/random2.0.0_G20.0_10x.fits
   randoms/random2.0.0_G20.5_10x.fits
   randoms/random2.0.0_G20.0_zbin0_10x.fits
@@ -72,11 +72,11 @@ if [ -L "$LOCAL_DIR" ] && [ ! -e "$LOCAL_DIR" ]; then
 fi
 mkdir -p "$LOCAL_DIR"
 
-for f in "${FILES[@]}"; do
-  echo "==> ${f}"
-  d="$(dirname "$f")"
-  mkdir -p "$LOCAL_DIR/$d"
-  rsync -avP --checksum "${HOST}:${REMOTE_DIR}/${f}" "$LOCAL_DIR/$d/"
-done
+# Write the file list to a temp file so rsync can do a single pass.
+filelist="$(mktemp)"
+trap 'rm -f "$filelist"' EXIT
+printf '%s\n' "${FILES[@]}" > "$filelist"
+
+rsync -avP --checksum --files-from="$filelist" "${HOST}:${REMOTE_DIR}/" "$LOCAL_DIR/"
 
 echo "Synced ${#FILES[@]} file(s) to ${LOCAL_DIR}/"

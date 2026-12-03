@@ -73,7 +73,7 @@ def main():
         tag_sel += '_nofitmean'
     if fitter_name != 'george':
         tag_sel += f'_{fitter_name}'
-    fn_selfunc = f"../data/selfuncs/selection_function_NSIDE{NSIDE}_G{G_max}{tag_cat}{tag_sel}.fits"
+    fn_selfunc = f"../data/selfuncs/selection_function2.0.0_NSIDE{NSIDE}_G{G_max}{tag_cat}{tag_sel}.fits"
 
     run(fn_gaia, fn_selfunc, NSIDE=NSIDE, map_names=map_names, 
         fitter_name=fitter_name,

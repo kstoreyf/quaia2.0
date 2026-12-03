@@ -11,6 +11,15 @@ as possible, calling its functions from thin driver scripts rather than editing.
 - Data (symlink to scratch): `/home/users/kstoreyf/quaia2.0/data` → `/scratch/users/kstoreyf/quaia2.0/data`
 - Orig repo (DR3 reference): `/home/users/kstoreyf/gaia-quasars-lss/` (data on Oak)
 
+## Naming conventions
+
+All Quaia 2.0 data products carry the version tag `2.0.0` immediately after
+the product name (no underscore), e.g. `quaia2.0.0_G20.5.fits`,
+`selection_function2.0.0_NSIDE64_G20.5.fits`,
+`y_pred_selection_function2.0.0_NSIDE64_G20.5.fits`,
+`random2.0.0_G20.5_10x.fits`. Keep this pattern when adding any new data
+product or rerunning the pipeline.
+
 ## Input data
 
 | File | Contents |
