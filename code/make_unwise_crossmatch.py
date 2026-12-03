@@ -15,12 +15,17 @@ from pyvo.dal import TAPService
 make_unwise_crossmatch.py
 
 Cross-match the DR4 quasar-candidate parent table against the unWISE catalog
-(IRSA `unwise_2019`, the same catalog as VizieR II/363/unwise) to produce the
-DR4 equivalent of gaia_candidates_xunwise_all.csv.
+(IRSA `unwise_2019`) to produce the DR4 equivalent of gaia_candidates_xunwise_all.csv.
 
-Match radius: 1 arcsec (0.00028 deg), matching the original QUaIA cross-match.
-W1/W2 Vega magnitudes are recovered from unWISE fluxes via the zero point
-verified against the DR3 catalog:
+Match radius: 1 arcsec (0.00028 deg).
+
+Benchmark (IRSA TAP, cone-only): time grows super-linearly beyond ~20k
+candidates per job (20k -> ~111 s, 50k -> >400 s, 250k -> hours).  So we use a
+modest chunk size and submit several async TAP jobs concurrently.  Chunks are
+taken in source_id order (Gaia source_id is healpix-ordered), so each chunk is
+a compact sky region and the spatial index is used efficiently.
+
+W1/W2 Vega magnitudes are recovered from unWISE fluxes via the zero point:
     mag_w1_vg = 22.5 - 2.5*log10(flux_1)   (flux in nMgy)
     mag_w2_vg = 22.5 - 2.5*log10(flux_2)
 
@@ -41,41 +46,6 @@ def flux_to_mag(flux):
     return mag
 
 
-def crossmatch_chunk(svc, chunk, tag):
-    """Run one async TAP cross-match for a chunk of candidates.
-
-    Returns a table with columns: source_id, unwise_objid, ura, udec,
-    flux_1, flux_2 (only matched rows).
-    """
-    vot = from_table(chunk)
-    fn_vot = f'/scratch/users/kstoreyf/quaia2.0/data/tmp_upload_{tag}.vot'
-    vot.to_xml(fn_vot)
-
-    q = f"""
-    SELECT c.source_id, u.unwise_objid, u.ra AS ura, u.dec AS udec,
-           u.flux_1, u.flux_2
-    FROM TAP_UPLOAD.cand AS c, unwise_2019 AS u
-    WHERE CONTAINS(POINT(u.ra, u.dec), CIRCLE(c.ra, c.dec, {RADIUS_DEG})) = 1
-    """
-    job = svc.submit_job(q, uploads={'cand': fn_vot})
-    job.run()
-
-    while True:
-        ph = job.phase
-        if ph in ('COMPLETED', 'ERROR', 'ABORTED'):
-            break
-        time.sleep(30)
-    if ph != 'COMPLETED':
-        try:
-            job.raise_if_error()
-        except Exception as e:
-            raise RuntimeError(f'chunk {tag} TAP job failed: {e}') from e
-
-    res = job.fetch_result().to_table()
-    os.remove(fn_vot)
-    return res
-
-
 def process_matches(parent, matches):
     """Dedupe to nearest neighbor and compute Vega mags, returning one row
     per matched candidate in the original CSV column layout."""
@@ -84,10 +54,7 @@ def process_matches(parent, matches):
                             'mag_w1_vg', 'mag_w2_vg', 'ra', 'unwise_objid',
                             'dist_arcsec'])
 
-    # map candidate source_id -> its ra/dec from the parent
-    c_pos = SkyCoord(ra=parent['ra'].value if hasattr(parent['ra'], 'value') else parent['ra'],
-                     dec=parent['dec'].value if hasattr(parent['dec'], 'value') else parent['dec'],
-                     unit='deg')
+    c_pos = SkyCoord(ra=parent['ra'], dec=parent['dec'], unit='deg')
     sid_to_idx = {sid: i for i, sid in enumerate(parent['source_id'])}
 
     u_pos = SkyCoord(ra=matches['ura'], dec=matches['udec'], unit='deg')
@@ -116,16 +83,33 @@ def process_matches(parent, matches):
     out['mag_w1_vg'] = flux_to_mag(m['flux_1'])
     out['mag_w2_vg'] = flux_to_mag(m['flux_2'])
     out['ra'] = m['ura']
-    out['unwise_objid'] = m['unwise_objid']
+    out['unwise_objid'] = np.asarray(m['unwise_objid'], dtype=str)
     out['dist_arcsec'] = seps[keep]
     return out
+
+
+def submit(svc, chunk, ci, tmp_dir):
+    """Submit one async TAP cross-match for a chunk; returns (job, vot_fn)."""
+    fn_vot = os.path.join(tmp_dir, f'tmp_upload_{ci}.vot')
+    vot = from_table(chunk)
+    vot.to_xml(fn_vot)
+    q = f"""
+    SELECT c.source_id, u.unwise_objid, u.ra AS ura, u.dec AS udec,
+           u.flux_1, u.flux_2
+    FROM TAP_UPLOAD.cand AS c, unwise_2019 AS u
+    WHERE CONTAINS(POINT(u.ra, u.dec), CIRCLE(c.ra, c.dec, {RADIUS_DEG})) = 1
+    """
+    job = svc.submit_job(q, uploads={'cand': fn_vot})
+    job.run()
+    return job, fn_vot
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('fn_parent')
     ap.add_argument('fn_out')
-    ap.add_argument('--chunk-size', type=int, default=200000)
+    ap.add_argument('--chunk-size', type=int, default=15000)
+    ap.add_argument('--concurrency', type=int, default=6)
     ap.add_argument('--max-chunks', type=int, default=None)
     ap.add_argument('--start-chunk', type=int, default=0)
     ap.add_argument('--tmp-dir', default='/scratch/users/kstoreyf/quaia2.0/data')
@@ -133,7 +117,7 @@ def main():
 
     parent = Table.read(args.fn_parent, memmap=True)
     n = len(parent)
-    print(f'Loaded {n} candidates from {args.fn_parent}')
+    print(f'Loaded {n} candidates from {args.fn_parent}', flush=True)
 
     svc = TAPService(TAP_URL)
     os.makedirs(args.tmp_dir, exist_ok=True)
@@ -142,30 +126,63 @@ def main():
     if args.max_chunks is not None:
         n_chunks = min(n_chunks, args.max_chunks)
 
-    outs = []
-    for ci in range(args.start_chunk, n_chunks):
-        fn_chunk = os.path.join(args.tmp_dir, f'xmatch_chunk_{ci:04d}.fits')
-        if os.path.exists(fn_chunk):
-            print(f'chunk {ci}: already done, loading {fn_chunk}', flush=True)
-            outs.append(Table.read(fn_chunk))
-            continue
+    def chunk_out(ci):
+        return os.path.join(args.tmp_dir, f'xmatch_chunk_{ci:04d}.csv')
 
+    todo = [ci for ci in range(args.start_chunk, n_chunks)
+            if not os.path.exists(chunk_out(ci))]
+    print(f'{len(todo)} chunks to process '
+          f'(chunk size {args.chunk_size}, concurrency {args.concurrency})',
+          flush=True)
+
+    inflight = {}  # job -> (ci, chunk, vot_fn)
+    next_i = 0
+
+    def spawn(ci):
         lo = ci * args.chunk_size
         hi = min(lo + args.chunk_size, n)
         chunk = parent[lo:hi]
         chunk.keep_columns(['source_id', 'ra', 'dec'])
-        print(f'chunk {ci}: rows {lo}..{hi} ({hi-lo})', flush=True)
+        job, vot_fn = submit(svc, chunk, ci, args.tmp_dir)
+        inflight[job] = (ci, chunk, vot_fn)
+        print(f'  submitted chunk {ci} (rows {lo}..{hi})', flush=True)
 
-        matches = crossmatch_chunk(svc, chunk, tag=ci)
-        print(f'  raw matches: {len(matches)}', flush=True)
-        out = process_matches(chunk, matches)
-        print(f'  unique matches: {len(out)}', flush=True)
-        out.write(fn_chunk, overwrite=True)
-        outs.append(out)
+    while next_i < len(todo) or inflight:
+        for job in list(inflight.keys()):
+            ph = job.phase
+            if ph not in ('COMPLETED', 'ERROR', 'ABORTED'):
+                continue
+            ci, chunk, vot_fn = inflight.pop(job)
+            os.remove(vot_fn)
+            if ph == 'COMPLETED':
+                res = job.fetch_result().to_table()
+                out = process_matches(chunk, res)
+                out.write(chunk_out(ci), overwrite=True)
+                print(f'  chunk {ci}: {len(out)} matches', flush=True)
+            else:
+                print(f'  chunk {ci}: {ph} (will retry)', flush=True)
+                try:
+                    job.raise_if_error()
+                except Exception as e:
+                    print(f'    {e}', flush=True)
+                # re-queue for retry
+                todo.append(ci)
 
+        while next_i < len(todo) and len(inflight) < args.concurrency:
+            spawn(todo[next_i])
+            next_i += 1
+
+        if inflight:
+            time.sleep(5)
+
+    outs = []
+    for ci in range(args.start_chunk, n_chunks):
+        fn = chunk_out(ci)
+        if os.path.exists(fn):
+            outs.append(Table.read(fn))
     all_out = vstack(outs) if outs else Table()
     all_out.write(args.fn_out, overwrite=True)
-    print(f'Wrote {len(all_out)} matches to {args.fn_out}')
+    print(f'Wrote {len(all_out)} matches to {args.fn_out}', flush=True)
 
 
 if __name__ == '__main__':

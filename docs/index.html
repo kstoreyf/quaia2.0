@@ -37,6 +37,14 @@
       border-radius: 4px;
     }
     figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .gallery figure { margin: 0; }
+    .gallery img { max-width: 100%; }
     p { margin: 0.75rem 0; }
     code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
     .toc { font-size: 0.95rem; }
@@ -87,21 +95,23 @@
       the raw <code>gaiadr4.qso_candidates</code> table carries neither
       coordinates nor Gaia photometry.
     </p>
-    <figure>
-      <img src="plots/qso_candidates_redshift.png" alt="Redshift distribution of DR4 QSO candidates">
-      <figcaption>Figure 1. Redshift (<code>redshift_qsoc</code>) distribution of
-      the DR4 QSO candidates (4,362,509 sources with a reported redshift).</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/qso_candidates_gmag.png" alt="G magnitude distribution of DR4 QSO candidates">
-      <figcaption>Figure 2. Gaia G-band magnitude (<code>phot_g_mean_mag</code>)
-      distribution of the DR4 QSO candidates (4,997,731 sources).</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/qso_candidates_skydensity.png" alt="All-sky density of DR4 QSO candidates">
-      <figcaption>Figure 3. All-sky density of the DR4 QSO candidates (HEALPix
-      nside=64, equatorial, log scale).</figcaption>
-    </figure>
+    <div class="gallery">
+      <figure>
+        <img src="plots/qso_candidates_redshift.png" alt="Redshift distribution of DR4 QSO candidates">
+        <figcaption>Figure 1. Redshift (<code>redshift_qsoc</code>) distribution of
+        the DR4 QSO candidates (4,362,509 sources with a reported redshift).</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/qso_candidates_gmag.png" alt="G magnitude distribution of DR4 QSO candidates">
+        <figcaption>Figure 2. Gaia G-band magnitude (<code>phot_g_mean_mag</code>)
+        distribution of the DR4 QSO candidates (4,997,731 sources).</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/qso_candidates_skydensity.png" alt="All-sky density of DR4 QSO candidates">
+        <figcaption>Figure 3. All-sky density of the DR4 QSO candidates (HEALPix
+        nside=64, equatorial, log scale).</figcaption>
+      </figure>
+    </div>
   </section>
 
   <!--
