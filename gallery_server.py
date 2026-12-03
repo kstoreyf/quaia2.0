@@ -16,6 +16,8 @@ body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
 header { border-bottom:1px solid var(--rule); margin-bottom:2rem; padding-bottom:1rem; }
 header h1 { margin:0 0 0.25rem; font-size:1.75rem; }
 header p { margin:0; color:var(--muted); }
+.page-title { font-size:1.4rem; margin:0 0 0.25rem; border-bottom:none; padding-bottom:0; }
+.subtitle { color:var(--muted); margin:0 0 1.5rem; }
 .tabs { display:flex; gap:0.4rem; flex-wrap:wrap; border-bottom:1px solid var(--rule); margin-bottom:1.5rem; padding-bottom:0.75rem; }
 .tab { padding:0.4rem 1.1rem; color:var(--muted); text-decoration:none; font-size:0.95rem; border:1px solid var(--rule); border-radius:999px; }
 .tab.active { color:#fff; background:var(--accent); border-color:var(--accent); font-weight:600; }
@@ -64,8 +66,10 @@ def plots_html():
 <title>Quaia 2.0 — all plots</title>
 <style>{_TAB_CSS}</style></head><body>
 <div class="wrap">
-<header><h1>Quaia 2.0 — plots</h1><p>{len(files)} figures, newest first</p></header>
+<header><h1>Quasars with Gaia DR4</h1></header>
 {tabs("plots")}
+<h2 class="page-title">All plots</h2>
+<p class="subtitle">{len(files)} figures, newest first</p>
 <div class="grid">{body}</div>
 </div>
 </body></html>"""
