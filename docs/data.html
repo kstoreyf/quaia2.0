@@ -25,6 +25,8 @@
     header { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; padding-bottom: 1rem; }
     header h1 { margin: 0 0 0.25rem; font-size: 1.75rem; }
     header p { margin: 0; color: var(--muted); }
+    .page-title { font-size: 1.4rem; margin: 0 0 0.25rem; border-bottom: none; padding-bottom: 0; }
+    .subtitle { color: var(--muted); margin: 0 0 1.5rem; }
     section { margin: 2.5rem 0; }
     h2 { font-size: 1.25rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.4rem; }
     h2 a { color: inherit; text-decoration: none; }
@@ -57,8 +59,7 @@
 <div class="wrap">
 
   <header>
-    <h1>Quaia 2.0 — Data</h1>
-    <p>The core data products, and how to cross-match them.</p>
+    <h1>Quasars with Gaia DR4</h1>
   </header>
 
   <nav class="tabs">
@@ -66,6 +67,9 @@
     <a class="tab" href="explorations.html">Explorations</a>
     <a class="tab active" href="data.html">Data</a>
   </nav>
+
+  <h2 class="page-title">Data</h2>
+  <p class="subtitle">The core data products, and how to cross-match them.</p>
 
   <p>
     All files live under <code>$SCRATCH/quaia2.0/data/</code>
