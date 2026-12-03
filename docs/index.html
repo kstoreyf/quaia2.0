@@ -81,7 +81,7 @@
       <li><a href="#catalog-superset">Gaia-unWISE superset</a></li>
       <li><a href="#decontamination">Decontamination</a></li>
       <li><a href="#redshift-estimation">Redshift estimation</a></li>
-      <li><a href="#comparison-plots">Sample comparison</a></li>
+      <li><a href="#comparison-plots">Quaia 2.0.0 sample</a></li>
       <li><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></li>
       <li><a href="#desi-crossmatch">DESI DR1 cross-match</a></li>
       <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
@@ -157,13 +157,6 @@
       <img src="plots/pipeline_gmag_dist.png" alt="G-magnitude distribution of the superset vs all candidates">
       <figcaption>Gaia G-magnitude distribution of the superset (black) vs all
       candidates (grey).</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/pipeline_colorcolor.png" alt="Color-color density of the Gaia-unWISE superset">
-      <figcaption>Color&ndash;color density of the Gaia-unWISE superset:
-      <code>G&minus;W1</code> vs <code>W1&minus;W2</code> (left) and
-      <code>G_BP&minus;G</code> vs <code>G&minus;G_RP</code> (right), log scale.
-      The quasar locus is clearly visible.</figcaption>
     </figure>
     <p>
       <strong>Pending:</strong> the spec-photoz redshift
@@ -315,7 +308,7 @@
   </section>
 
   <section id="comparison-plots">
-    <h2><a href="#comparison-plots">Sample comparison</a></h2>
+    <h2><a href="#comparison-plots">Quaia 2.0.0 sample</a></h2>
     <p>
       Redshift and G-magnitude distributions across the DR4 candidate samples and
       the spectroscopic cross-matches, following
@@ -325,15 +318,22 @@
     <figure>
       <img src="plots/comparison_redshift_dist.png" alt="Redshift distribution across samples">
       <figcaption>Redshift distribution (normalized step histogram, G &lt; 20.5).
-      Quaia <code>redshift_spz</code> (black), DR4 <code>redshift_qsoc</code> (grey),
-      DR3 <code>redshift_qsoc</code> (green), SDSS <code>z_sdss</code> (blue), and
-      DESI <code>z_desi</code> (burnt orange). Diamonds mark each median.</figcaption>
+      Quaia 2.0.0 sample <code>redshift_quaia</code> (black), DR4
+      <code>redshift_qsoc</code> (grey), DR3 <code>redshift_qsoc</code> (green),
+      SDSS <code>z_sdss</code> (blue), and DESI <code>z_desi</code> (burnt
+      orange). Diamonds mark each median.</figcaption>
     </figure>
     <figure>
       <img src="plots/comparison_gmag_dist.png" alt="G-magnitude distribution across samples">
       <figcaption>G-magnitude distribution (log-scale step histogram) for the same
-      samples: Quaia G &lt; 20.5 (black), DR4 candidates (grey), DR3 candidates
+      samples: Quaia 2.0.0 sample (black), DR4 candidates (grey), DR3 candidates
       (green), SDSS quasars (blue), DESI quasars (burnt orange).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/comparison_projection.png" alt="Sky projection of the final Quaia 2.0.0 sample">
+      <figcaption>Sky density of the Quaia 2.0.0 sample (HEALPix nside=64,
+      Galactic, log scale, density in deg<sup>&minus;2</sup>). The Galactic
+      plane and Magellanic-cloud avoidance are visible.</figcaption>
     </figure>
   </section>
 

@@ -26,9 +26,9 @@ FN_SPZ_LABELED = f'{DATA}/redshift_estimates/redshifts_spz_labeled_dr4_kNN_K27_s
 FN_SPZ_LABELED_DR3 = f'{DR3}/redshift_estimates/redshifts_spz_labeled_kNN_K27_std.fits'
 
 abbrv_catalog = 'Quaia'
-name_zgaia = r'\emph{Gaia} redshift'
+name_zgaia = 'Gaia redshift'
 abbrv_zgaia = 'z_\\mathrm{Gaia}'
-name_zsdss = r'\emph{SDSS} redshift'
+name_zsdss = 'SDSS redshift'
 abbrv_zsdss = 'z_\\mathrm{SDSS}'
 name_zspz = f'{abbrv_catalog} redshift'
 abbrv_zspz = f'z_\\mathrm{{{abbrv_catalog}}}'

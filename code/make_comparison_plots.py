@@ -3,7 +3,7 @@ cross-matches, following notebooks/2023-10-08_paper_figures.ipynb
 ("Catalog properties" — redshift and G distributions).
 
 Samples:
-  - Quaia G<20.5 catalog  (redshift_spz)   — the original spec-photoz catalog
+  - Quaia 2.0.0 sample    (redshift_quaia)  — the final DR4 catalog (G<20.5)
   - Full DR4 candidates   (redshift_qsoc)   — all 5,370,820 candidates
   - DR3 candidates        (redshift_qsoc)   — the DR3 candidate table
   - SDSS DR16Q quasars    (z_sdss)
@@ -44,8 +44,10 @@ def main():
     # ---- redshift distribution --------------------------------------------
     z_bins = np.linspace(0, 6.5, 100)
 
-    z_quaia = load_col(f"{DATA}/quaia_G20.5.fits", "redshift_spz")
-    g_quaia = load_col(f"{DATA}/quaia_G20.5.fits", "phot_g_mean_mag")
+    z_quaia = load_col(f"{DATA}/quaia2.0.0_G20.5.fits", "redshift_quaia")
+    g_quaia = load_col(f"{DATA}/quaia2.0.0_G20.5.fits", "phot_g_mean_mag")
+    ra_quaia = load_col(f"{DATA}/quaia2.0.0_G20.5.fits", "ra")
+    dec_quaia = load_col(f"{DATA}/quaia2.0.0_G20.5.fits", "dec")
 
     z_dr4 = load_col(f"{DATA}/gaia_candidates_full.fits", "redshift_qsoc")
     g_dr4 = load_col(f"{DATA}/gaia_candidates_full.fits", "phot_g_mean_mag")
@@ -66,7 +68,7 @@ def main():
     z_desi, g_desi = z_desi[first], g_desi[first]
 
     samples_z = [
-        ("Quaia $z_{spz}$", z_quaia, g_quaia, QUAIA, 2.5),
+        ("Quaia 2.0.0 sample $z$", z_quaia, g_quaia, QUAIA, 2.5),
         ("DR4 $z_{qsoc}$", z_dr4, g_dr4, DR4, 1.5),
         ("DR3 $z_{qsoc}$", z_dr3, g_dr3, DR3, 1.5),
         ("SDSS $z_{spec}$", z_sdss, g_sdss, SDSS, 1.5),
@@ -98,7 +100,7 @@ def main():
     g_bins = np.arange(xlim[0], xlim[1] + 0.25, 0.25)
 
     samples_g = [
-        ("Quaia $G<20.5$", g_quaia, QUAIA, 2.5),
+        ("Quaia 2.0.0 sample", g_quaia, QUAIA, 2.5),
         ("DR4 candidates", g_dr4, DR4, 1.5),
         ("DR3 candidates", g_dr3, DR3, 1.5),
         ("SDSS quasars", g_sdss, SDSS, 1.5),
@@ -118,6 +120,23 @@ def main():
     ax.legend(frameon=False)
     fig.tight_layout()
     fig.savefig(f"{PLOTS}/comparison_gmag_dist.png", dpi=130)
+    plt.close(fig)
+
+    # ---- sky projection of the final sample -------------------------------
+    import healpy as hp
+    NSIDE = 64
+    npix = hp.nside2npix(NSIDE)
+    pix = hp.ang2pix(NSIDE, ra_quaia, dec_quaia, lonlat=True)
+    counts = np.bincount(pix, minlength=npix)
+    dens = counts / hp.nside2pixarea(NSIDE, degrees=True)
+
+    fig = plt.figure(figsize=(9, 5))
+    hp.mollview(dens, fig=fig, coord=['C', 'G'], cmap='magma', norm='log',
+                title=f'Quaia 2.0.0 sample (N = {len(ra_quaia):,})',
+                unit='deg$^{-2}$', min=np.percentile(dens[dens > 0], 5),
+                max=dens.max())
+    fig.savefig(f"{PLOTS}/comparison_projection.png", dpi=130,
+                bbox_inches='tight')
     plt.close(fig)
 
     print("done", flush=True)
