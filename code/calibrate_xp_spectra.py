@@ -181,7 +181,7 @@ def main():
         print(f"calibrating {len(df)} sources ...", flush=True)
         spec, sampling = calibrate(df, release="dr4",
                                    input_correction=True, save_file=False)
-        if not initialized:
+        if not os.path.exists(OUT_FLUX):
             init_outputs(sampling)
             initialized = True
         sids = np.asarray(spec["source_id"], dtype=np.int64)

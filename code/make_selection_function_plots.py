@@ -16,7 +16,8 @@ import healpy as hp
 import numpy as np
 from astropy.table import Table
 
-MAPS = "/scratch/users/kstoreyf/quaia2.0/data/maps"
+SELFCUNCS = "/scratch/users/kstoreyf/quaia2.0/data/selfuncs"
+SELFCUNC_YPREDS = "/scratch/users/kstoreyf/quaia2.0/data/selfunc_ypreds"
 CAT = "/scratch/users/kstoreyf/quaia2.0/data"
 OUT = "/home/users/kstoreyf/quaia2.0/docs/plots"
 
@@ -50,7 +51,7 @@ def _save_mollview_log(m, fn, title, cmap, unit):
 
 def selection_functions():
     for gcut in ("20.0", "20.5"):
-        m = hp.read_map(f"{MAPS}/selection_function_NSIDE64_G{gcut}.fits")
+        m = hp.read_map(f"{SELFCUNCS}/selection_function_NSIDE64_G{gcut}.fits")
         _save_mollview(
             m, f"{OUT}/selection_function_G{gcut}.png",
             title=f"Selection function — G < {gcut}",
@@ -82,7 +83,7 @@ def residuals():
         pix = hp.ang2pix(NSIDE, np.asarray(cat["ra"]), np.asarray(cat["dec"]),
                          lonlat=True)
         data = np.bincount(pix, minlength=npix).astype(float)
-        ypred = hp.read_map(f"{MAPS}/y_pred_selection_function_NSIDE64_G{gcut}.fits")
+        ypred = hp.read_map(f"{SELFCUNC_YPREDS}/y_pred_selection_function_NSIDE64_G{gcut}.fits")
 
         resid = np.full(npix, hp.UNSEEN, dtype=float)
         ok = data > 0

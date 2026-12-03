@@ -1,0 +1,23 @@
+Quaia 2.0.0 (DR4) vs Quaia v1 (DR3) — source-level comparison
+
+G < 20.0:
+  Quaia v1 (DR3)       :   755,850
+  Quaia 2.0.0 (DR4)    :   791,303
+  overlap              :   708,230
+  v1 only              :    47,620
+  v2 only              :    83,073
+
+    eta>0.01: v1=24.14%  v2=12.80%
+    eta>0.1: v1= 9.55%  v2= 3.26%
+    eta>0.2: v1= 5.67%  v2= 1.70%
+
+G < 20.5:
+  Quaia v1 (DR3)       : 1,295,502
+  Quaia 2.0.0 (DR4)    : 1,412,803
+  overlap              : 1,229,457
+  v1 only              :    66,045
+  v2 only              :   183,346
+
+    eta>0.01: v1=37.08%  v2=18.80%
+    eta>0.1: v1=16.41%  v2= 5.37%
+    eta>0.2: v1= 8.74%  v2= 2.79%

@@ -11,7 +11,7 @@ RAND_DIR = f"{DATA}/randoms"
 os.makedirs(RAND_DIR, exist_ok=True)
 
 for gcut in ("20.0", "20.5"):
-    fn_selfunc = f"{DATA}/maps/selection_function_NSIDE64_G{gcut}.fits"
+    fn_selfunc = f"{DATA}/selfuncs/selection_function_NSIDE64_G{gcut}.fits"
     fn_catalog = f"{DATA}/quaia2.0.0_G{gcut}.fits"
     fn_rand = f"{RAND_DIR}/random2.0.0_G{gcut}_10x.fits"
     print(f"\n===== G < {gcut} =====", flush=True)

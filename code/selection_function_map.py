@@ -73,7 +73,7 @@ def main():
         tag_sel += '_nofitmean'
     if fitter_name != 'george':
         tag_sel += f'_{fitter_name}'
-    fn_selfunc = f"../data/maps/selection_function_NSIDE{NSIDE}_G{G_max}{tag_cat}{tag_sel}.fits"
+    fn_selfunc = f"../data/selfuncs/selection_function_NSIDE{NSIDE}_G{G_max}{tag_cat}{tag_sel}.fits"
 
     run(fn_gaia, fn_selfunc, NSIDE=NSIDE, map_names=map_names, 
         fitter_name=fitter_name,
@@ -95,7 +95,8 @@ def run(fn_gaia, fn_selfunc, NSIDE=64,
 
     start = time.time()
 
-    fn_ypred = f'{os.path.dirname(fn_selfunc)}/y_pred_{os.path.basename(fn_selfunc)}'
+    fn_ypred = f'{os.path.dirname(fn_selfunc)}/../selfunc_ypreds/y_pred_{os.path.basename(fn_selfunc)}'
+    os.makedirs(os.path.dirname(fn_ypred), exist_ok=True)
     if os.path.exists(fn_selfunc) and not overwrite_selfunc and os.path.exists(fn_ypred) and not overwrite_ypred:
         sys.exit(f"y_pred {fn_ypred} exists and overwrite_ypred is {overwrite_ypred}, and selection function {fn_selfunc} exists and overwrite is {overwrite_selfunc}, so exiting")
 
