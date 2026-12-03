@@ -32,24 +32,24 @@ def main():
     overwrite = False
 
     ### Make main datasets
-    #gaia_candidates_plus_info(overwrite=overwrite)
-    #gaia_candidates_superset(overwrite=overwrite)
+    gaia_candidates_plus_info(overwrite=overwrite)
+    gaia_candidates_superset(overwrite=overwrite)
     #sdss_slim(overwrite=overwrite)
     #eboss_slim(overwrite=overwrite)
     #gaia_purer_sourceids(overwrite=overwrite)
 
-    ### Make quasar tables
-    #quasars_sdss_xgaia_good(overwrite=overwrite)
+    ### Make quasar tables (DR4: SDSS fiducial + DESI as separate version)
     quasars_sdss_xgaiaall_good(overwrite=overwrite)
+    quasars_desi_xgaiaall_good(overwrite=overwrite)
     #quasars_eboss_xgaia_good(overwrite=overwrite)
     #quasars_eboss_xgaiaall_good(overwrite=overwrite)
 
-    ### Make other labeled tables
+    ### Make other labeled tables (DEFERRED: stars/galaxies not yet cross-matched to DR4)
     # galaxies_sdss_xgaia_good(overwrite=overwrite)
     # stars_sdss_xgaia_good(overwrite=overwrite)
     #mcs_xgaia(overwrite=overwrite)
 
-    ### Adjust and combine labeled data
+    ### Adjust and combine labeled data (needs stars/galaxies -> deferred)
     #remove_duplicate_sources(overwrite=overwrite)
     #make_labeled_table(overwrite=overwrite)
     
@@ -212,24 +212,50 @@ def quasars_sdss_xgaia_good(overwrite=False):
     print(f"Wrote table with {len(tab_sdss_xgaia)} objects to {fn_sdss_xgaia_good}")
 
 
+def add_unwise(tab, fn_xwise='../data/gaia_candidates_xunwise_all.csv'):
+    """Left-join the unWISE W1/W2 magnitudes + objid onto a Gaia-cross-matched
+    table, on source_id."""
+    tab_xwise = utils.load_table(fn_xwise, format='csv')
+    tab_xwise.keep_columns(['t1_source_id', 'mag_w1_vg', 'mag_w2_vg', 'unwise_objid'])
+    tab = join(tab, tab_xwise, keys_left='source_id', keys_right='t1_source_id', join_type='left')
+    tab.remove_column('t1_source_id')
+    return tab
+
+
 def quasars_sdss_xgaiaall_good(overwrite=False):
 
     fn_sdss_xgaia_good = '../data/quasars_sdss_xgaiaall_xunwiseall_good.fits'
 
-    print("Load in SDSS xgaia data")
-    fn_sdss_xgaia = '../data/quasars_sdss_xgaiaall_sdssphot_xunwiseall.csv'
-    tab_sdss_xgaia = utils.load_table(fn_sdss_xgaia, format='csv')
+    print("Load in SDSS xGaia DR4 data")
+    fn_sdss_xgaia = '../data/quasars_sdss_xgaiaall_dr4.fits'
+    tab_sdss_xgaia = utils.load_table(fn_sdss_xgaia)
     print(f"Number of SDSS xGaia QSOs: {len(tab_sdss_xgaia)}")
 
-    update_column_names_sdss(tab_sdss_xgaia)
+    tab_sdss_xgaia = add_unwise(tab_sdss_xgaia)
 
     i_cuts_sdss = cuts_quasars_sdss(tab_sdss_xgaia)
     tab_sdss_xgaia = tab_sdss_xgaia[i_cuts_sdss]
 
-    print(tab_sdss_xgaia.columns)
-
     tab_sdss_xgaia.write(fn_sdss_xgaia_good, overwrite=overwrite)
     print(f"Wrote table with {len(tab_sdss_xgaia)} objects to {fn_sdss_xgaia_good}")
+
+
+def quasars_desi_xgaiaall_good(overwrite=False):
+
+    fn_desi_xgaia_good = '../data/quasars_desi_xgaiaall_xunwiseall_good.fits'
+
+    print("Load in DESI xGaia DR4 data")
+    fn_desi_xgaia = '../data/desi_qso_xgaia_dr4.fits'
+    tab_desi_xgaia = utils.load_table(fn_desi_xgaia)
+    print(f"Number of DESI xGaia QSOs: {len(tab_desi_xgaia)}")
+
+    tab_desi_xgaia = add_unwise(tab_desi_xgaia)
+
+    i_cuts_desi = cuts_quasars_desi(tab_desi_xgaia)
+    tab_desi_xgaia = tab_desi_xgaia[i_cuts_desi]
+
+    tab_desi_xgaia.write(fn_desi_xgaia_good, overwrite=overwrite)
+    print(f"Wrote table with {len(tab_desi_xgaia)} objects to {fn_desi_xgaia_good}")
 
 
 def quasars_eboss_xgaia_good(overwrite=False):
@@ -304,6 +330,17 @@ def cuts_quasars_sdss(tab_sdss):
     i_zgood = utils.redshift_cut_index(tab_sdss, z_min, redshift_key)
     print(f"{np.sum(~i_zgood)} sources with z<{z_min}")
     return i_zgood
+
+
+def cuts_quasars_desi(tab_desi):
+    # Clean out super low redshift DESI objects, and ones with bad redshifts
+    # (zwarn != 0, mirroring the SDSS zwarning==0 cut)
+    z_min = 0.01 #magic #hyperparameter
+    i_zgood = utils.redshift_cut_index(tab_desi, z_min, 'z_desi')
+    print(f"{np.sum(~i_zgood)} sources with z<{z_min}")
+    i_zwarn0 = tab_desi['zwarn'] == 0
+    print(f"{np.sum(~i_zwarn0)} sources with zwarn!=0")
+    return i_zgood & i_zwarn0
 
 
 def cuts_quasars_eboss(tab_eboss):

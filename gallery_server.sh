@@ -11,6 +11,6 @@ set -euo pipefail
 PORT=8899
 echo "hostname=$(hostname)"
 echo "port=$PORT"
-echo "serving: /home/users/kstoreyf/quaia2.0/docs/plots"
+echo "serving: /home/users/kstoreyf/quaia2.0/docs"
 
 exec python3 /home/users/kstoreyf/quaia2.0/gallery_server.py

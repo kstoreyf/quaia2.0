@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quaia 2.0 — Data</title>
+  <style>
+    :root {
+      --fg: #1a1a1a;
+      --muted: #555;
+      --accent: #0b5fff;
+      --bg: #ffffff;
+      --rule: #e5e5e5;
+      --code-bg: #f5f5f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--fg);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    header { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; padding-bottom: 1rem; }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.75rem; }
+    header p { margin: 0; color: var(--muted); }
+    section { margin: 2.5rem 0; }
+    h2 { font-size: 1.25rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.4rem; }
+    h2 a { color: inherit; text-decoration: none; }
+    h3 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+    p { margin: 0.75rem 0; }
+    code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.88em; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    pre code { background: none; padding: 0; }
+    .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; }
+    .tab { padding: 0.5rem 1rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-size: 0.95rem; }
+    .tab.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+    .tab:hover { color: var(--fg); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--rule); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    th { background: var(--code-bg); font-weight: 600; }
+    td code { white-space: nowrap; }
+    .note { color: var(--muted); font-size: 0.9rem; }
+    footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Quaia 2.0 — Data</h1>
+    <p>The core data products, and how to cross-match them.</p>
+  </header>
+
+  <nav class="tabs">
+    <a class="tab" href="/">Docs</a>
+    <a class="tab active" href="/data.html">Data</a>
+  </nav>
+
+  <p>
+    All files live under <code>$SCRATCH/quaia2.0/data/</code>
+    (<code>/scratch/users/kstoreyf/quaia2.0/data/</code>). Everything is keyed by
+    Gaia <code>source_id</code>. The full sample is <strong>5,370,820</strong>
+    DR4 quasar candidates.
+  </p>
+
+  <section id="files">
+    <h2><a href="#files">Files</a></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>N sources</th>
+          <th>Size</th>
+          <th>Contents</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>gaia_candidates_full.fits</code></td>
+          <td>5,370,820</td>
+          <td>963M</td>
+          <td>The master candidate catalog (one row per candidate). Gaia DR4
+            astrometry &amp; G/BP/RP photometry, <code>redshift_qsoc</code> (+errors) and
+            <code>flags_qsoc</code>, proper motion &amp; parallax, Gaia&ndash;WISE colors
+            (<code>g_rp</code>, <code>bp_g</code>, <code>bp_rp</code>), unWISE
+            <code>mag_w1_vg</code>/<code>mag_w2_vg</code>, and the membership flags
+            <code>in_gaia_source</code> / <code>has_xp</code>.</td>
+        </tr>
+        <tr>
+          <td><code>quasars_sdss_xgaiaall_dr4.fits</code></td>
+          <td>638,022</td>
+          <td>107M</td>
+          <td>SDSS DR16Q quasars (<code>ZWARNING=0</code>) cross-matched to Gaia (1&Prime;).
+            Columns: <code>source_id</code>, <code>z_sdss</code>, SDSS <code>u/g/r/i/z</code>
+            mags, <code>objid</code>, <code>thing_id</code>.</td>
+        </tr>
+        <tr>
+          <td><code>desi_qso_xgaia_dr4.fits</code></td>
+          <td>1,772,694</td>
+          <td>186M</td>
+          <td>DESI DR1 quasars (QuasarNet subset) cross-matched to Gaia (1&Prime;).
+            Columns: <code>source_id</code>, <code>z_desi</code>, <code>spectype</code>,
+            <code>zwarn</code>, <code>targetid</code>.</td>
+        </tr>
+        <tr>
+          <td><code>quaia2.0.0_G20.0.fits</code></td>
+          <td>791,303</td>
+          <td>97M</td>
+          <td>Initial Quaia 2.0 catalog at <code>G &lt; 20.0</code> &mdash; the original
+            Quaia pipeline run on the DR4 qso candidates. Decontaminated clean
+            sample with the spec-photoz redshift <code>redshift_quaia</code> (and
+            <code>redshift_quaia_err</code>). 18 columns: <code>source_id</code>,
+            <code>unwise_objid</code>, <code>redshift_quaia</code>,
+            <code>redshift_quaia_err</code>, <code>ra</code>, <code>dec</code>,
+            <code>l</code>, <code>b</code>, <code>phot_g_mean_mag</code>,
+            <code>phot_bp_mean_mag</code>, <code>phot_rp_mean_mag</code>,
+            <code>mag_w1_vg</code>, <code>mag_w2_vg</code>, <code>pm</code>,
+            <code>pmra</code>, <code>pmdec</code>, <code>pmra_error</code>,
+            <code>pmdec_error</code>.</td>
+        </tr>
+        <tr>
+          <td><code>quaia2.0.0_G20.5.fits</code></td>
+          <td>1,412,803</td>
+          <td>173M</td>
+          <td>Initial Quaia 2.0 catalog at <code>G &lt; 20.5</code> &mdash; the original
+            Quaia pipeline run on the DR4 qso candidates. Same 18-column schema as
+            the G &lt; 20.0 catalog above.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="crossmatch">
+    <h2><a href="#crossmatch">Cross-match</a></h2>
+
+    <h3>Join SDSS spectroscopic redshifts</h3>
+    <pre><code>from astropy.table import Table, join
+
+gaia = Table.read('gaia_candidates_full.fits', memmap=True)
+sdss = Table.read('quasars_sdss_xgaiaall_dr4.fits', memmap=True)
+
+m = join(gaia, sdss[['source_id', 'z_sdss']], keys='source_id', join_type='left')</code></pre>
+
+    <h3>Join DESI spectroscopic redshifts</h3>
+    <pre><code>import numpy as np
+from astropy.table import Table, join
+
+gaia = Table.read('gaia_candidates_full.fits', memmap=True)
+desi = Table.read('desi_qso_xgaia_dr4.fits', memmap=True)
+
+# DESI is one-to-many: keep a single match per source_id
+_, first = np.unique(desi['source_id'], return_index=True)
+desi1 = desi[first]
+
+m = join(gaia, desi1[['source_id', 'z_desi', 'spectype']],
+         keys='source_id', join_type='left')</code></pre>
+    <p class="note">SDSS is also one-to-many (638k rows &rarr; 436k sources); dedupe the
+    same way if you need one redshift per source.</p>
+  </section>
+
+  <footer>
+    Updated on <span id="updated">—</span>. Generated by the QUaIA 2.0 pipeline.
+  </footer>
+
+</div>
+<script>
+  document.getElementById("updated").textContent = new Date(document.lastModified).toLocaleDateString();
+</script>
+</body>
+</html>

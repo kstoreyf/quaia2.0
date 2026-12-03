@@ -45,10 +45,18 @@
     }
     .gallery figure { margin: 0; }
     .gallery img { max-width: 100%; }
+    .gallery.two { grid-template-columns: repeat(2, 1fr); }
     p { margin: 0.75rem 0; }
     code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
+    table { border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--rule); padding: 0.35rem 0.7rem; text-align: left; }
+    th { background: var(--code-bg); font-weight: 600; }
     .toc { font-size: 0.95rem; }
     .toc a { color: var(--accent); }
+    .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; }
+    .tab { padding: 0.5rem 1rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-size: 0.95rem; }
+    .tab.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+    .tab:hover { color: var(--fg); }
     footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
   </style>
 </head>
@@ -60,14 +68,23 @@
     <p>Quasars with Gaia DR4 (and more). Generated figures and notes.</p>
   </header>
 
+  <nav class="tabs">
+    <a class="tab active" href="/">Docs</a>
+    <a class="tab" href="/data.html">Data</a>
+  </nav>
+
   <nav class="toc">
     <strong>Contents</strong>
     <ul>
       <li><a href="#qso-candidates-overview">QSO candidates overview</a></li>
       <!-- <li><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></li> -->
-      <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
-      <li><a href="#xp-spectra-waterfall">XP spectra waterfall</a></li>
+      <li><a href="#catalog-superset">Gaia-unWISE superset</a></li>
+      <li><a href="#decontamination">Decontamination</a></li>
+      <li><a href="#redshift-estimation">Redshift estimation</a></li>
+      <li><a href="#comparison-plots">Sample comparison</a></li>
+      <li><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></li>
       <li><a href="#desi-crossmatch">DESI DR1 cross-match</a></li>
+      <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
       <!-- Add a <li><a href="#new-section-id">Section title</a></li> here for each new section -->
     </ul>
   </nav>
@@ -95,23 +112,229 @@
       the raw <code>gaiadr4.qso_candidates</code> table carries neither
       coordinates nor Gaia photometry.
     </p>
-    <div class="gallery">
+    <figure>
+      <img src="plots/qso_candidates_skydensity_galactic.png" alt="All-sky density of DR4 QSO candidates (Galactic)">
+      <figcaption>Figure 1. All-sky density of the DR4 QSO candidates (HEALPix
+      nside=64, Galactic coordinates, log scale).</figcaption>
+    </figure>
+    <div class="gallery two">
       <figure>
         <img src="plots/qso_candidates_redshift.png" alt="Redshift distribution of DR4 QSO candidates">
-        <figcaption>Figure 1. Redshift (<code>redshift_qsoc</code>) distribution of
+        <figcaption>Figure 2. Redshift (<code>redshift_qsoc</code>) distribution of
         the DR4 QSO candidates (4,362,509 sources with a reported redshift).</figcaption>
       </figure>
       <figure>
         <img src="plots/qso_candidates_gmag.png" alt="G magnitude distribution of DR4 QSO candidates">
-        <figcaption>Figure 2. Gaia G-band magnitude (<code>phot_g_mean_mag</code>)
+        <figcaption>Figure 3. Gaia G-band magnitude (<code>phot_g_mean_mag</code>)
         distribution of the DR4 QSO candidates (4,997,731 sources).</figcaption>
       </figure>
-      <figure>
-        <img src="plots/qso_candidates_skydensity.png" alt="All-sky density of DR4 QSO candidates">
-        <figcaption>Figure 3. All-sky density of the DR4 QSO candidates (HEALPix
-        nside=64, equatorial, log scale).</figcaption>
-      </figure>
     </div>
+  </section>
+
+  <section id="catalog-superset">
+    <h2><a href="#catalog-superset">Gaia-unWISE superset</a></h2>
+    <p>
+      The DR4 catalog superset (<code>gaia_candidates_superset.fits</code>,
+      1,902,964 sources) built by the pipeline: candidates with a unWISE match,
+      finite Gaia photometry / <code>redshift_qsoc</code> / W1&amp;W2, and
+      <code>G &lt; 20.6</code>, with Gaia&ndash;WISE colors
+      (<code>g_rp</code>, <code>bp_g</code>, <code>bp_rp</code>,
+      <code>g_w1</code>, <code>w1_w2</code>). Figures follow
+      <code>notebooks/2023-10-08_paper_figures.ipynb</code>; code:
+      <code>code/make_pipeline_plots.py</code>.
+    </p>
+    <figure>
+      <img src="plots/pipeline_superset_skydensity.png" alt="HEALPix sky density of the catalog superset">
+      <figcaption>Sky density of the superset (HEALPix nside=64, equatorial, log
+      scale).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/pipeline_redshift_dist.png" alt="Redshift distribution of the superset vs all candidates">
+      <figcaption>Redshift (<code>redshift_qsoc</code>) distribution of the
+      superset (black) vs all candidates (grey), step histogram.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/pipeline_gmag_dist.png" alt="G-magnitude distribution of the superset vs all candidates">
+      <figcaption>Gaia G-magnitude distribution of the superset (black) vs all
+      candidates (grey).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/pipeline_colorcolor.png" alt="Color-color density of the Gaia-unWISE superset">
+      <figcaption>Color&ndash;color density of the Gaia-unWISE superset:
+      <code>G&minus;W1</code> vs <code>W1&minus;W2</code> (left) and
+      <code>G_BP&minus;G</code> vs <code>G&minus;G_RP</code> (right), log scale.
+      The quasar locus is clearly visible.</figcaption>
+    </figure>
+    <p>
+      <strong>Pending:</strong> the spec-photoz redshift
+      (<code>redshift_spz</code>) and the selection-function maps.
+    </p>
+  </section>
+
+  <section id="decontamination">
+    <h2><a href="#decontamination">Decontamination</a></h2>
+    <p>
+      The DR4 decontamination uses the SDSS spectroscopic labels to learn
+      color&ndash;cuts that separate quasars from contaminants (stars, galaxies,
+      and Magellanic-cloud sources). The labeled training set
+      (<code>labeled_superset_dr4.fits</code>, 292,813 sources: 251,493 quasars,
+      1,771 stars, 36,542 galaxies, 3,007 MCs) is built entirely from DR4 local
+      cross-matches (quasars, stars, and galaxies against
+      <code>gaiadr4.gaia_source</code>, plus the DR4 Magellanic-cloud region),
+      each with the same nobs/stellar-contaminant cuts as the DR3 pipeline,
+      then deduplicated by <code>source_id</code> and joined onto the DR4
+      superset. Code: <code>code/make_labeled_table_dr4.py</code>,
+      <code>code/run_decontamination_dr4.py</code>.
+    </p>
+    <p>
+      <strong>How the cuts are learned.</strong> Each cut is a linear inequality
+      in the three Gaia&ndash;unWISE colors
+      (<code>G&minus;W1</code>, <code>W1&minus;W2</code>, <code>G_BP&minus;G</code>):
+      <code>&sum;<sub>i</sub> s<sub>i</sub> color<sub>i</sub> &gt; b</code>,
+      with a fixed set of four slope vectors (one per color, plus a combined
+      <code>G&minus;W1</code>+<code>W1&minus;W2</code> direction with slope 1.2).
+      A source passes if it satisfies <em>all</em> cuts <em>and</em> the
+      proper-motion cut
+      <code>pm &lt; 10<sup>0.4(G&minus;18.25)</sup></code>. The intercepts are
+      chosen by scanning a grid (spacing 0.25, over
+      [1.75, 2.75]&times;[0, 1]&times;[&minus;1, 0]&times;[3, 4]) on the 70%
+      training split of the labeled table, maximizing
+      <code>N<sub>TP</sub> &minus; 3&thinsp;N<sub>FP,star</sub> &minus;
+      1&thinsp;N<sub>FP,gal</sub> &minus; 5&thinsp;N<sub>FP,MC</sub></code>.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Cut</th><th>DR4 (this work)</th><th>Quaia v1 (DR3)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>G&minus;W1</code></td><td>&gt; 2.0</td><td>&gt; 2.15</td></tr>
+        <tr><td><code>W1&minus;W2</code></td><td>&gt; 0.25</td><td>&gt; 0.40</td></tr>
+        <tr><td><code>G_BP&minus;G</code></td><td>&gt; &minus;0.25</td><td>&gt; &minus;0.30</td></tr>
+        <tr><td><code>G&minus;W1 + 1.2(W1&minus;W2)</code></td><td>&gt; 3.0</td><td>&gt; 3.4</td></tr>
+        <tr><td>proper motion</td><td><code>pm &lt; 10<sup>0.4(G&minus;18.25)</sup></code></td><td>same</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Applying these to the superset gives
+      <code>gaia_candidates_clean_dr4.fits</code> with <strong>1,574,949</strong>
+      sources (82.8% of the superset).
+    </p>
+    <p>
+      <strong>Purity and completeness.</strong> Evaluated on the labeled table by
+      predicting every source that survives the cuts (+ PM cut) as a quasar and
+      everything else as a contaminant:
+      purity = <code>N<sub>TP</sub> / (N<sub>TP</sub> + N<sub>FP</sub>)</code> =
+      <strong>99.3%</strong>, and
+      completeness = <code>N<sub>TP</sub> / (N<sub>TP</sub> + N<sub>FN</sub>)</code>
+      = <strong>99.4%</strong>, where TP/FN/FP are the quasar true
+      positives / false negatives / (star+galaxy+MC) false positives in the
+      251,493-quasar labeled sample. The false-positive budget is 369 stars,
+      748 galaxies, and 728 MC sources (against 250,012 selected quasars).
+    </p>
+    <figure>
+      <img src="plots/decontam_color_color.png" alt="Color-color decontamination figure (labeled sources, labeled x superset, superset)">
+      <figcaption>The decontamination figure (from
+      <code>notebooks/2023-10-08_paper_figures.ipynb</code>): three rows
+      &mdash; labeled sources (blue = quasar, brown = star, orange = galaxy,
+      magenta = MC), labeled sources &times; superset, and the superset density
+      &mdash; in <code>G&minus;W1</code>&ndash;<code>W1&minus;W2</code> (left)
+      and <code>G_BP&minus;G</code>&ndash;<code>G&minus;G_RP</code> (right)
+      space, with the DR4 color cuts overlaid (black lines, excluded region
+      shaded grey).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/decontam_clean_skydensity.png" alt="Sky density of the decontaminated clean sample">
+      <figcaption>Sky density of the decontaminated clean sample
+      (<code>gaia_candidates_clean_dr4.fits</code>).</figcaption>
+    </figure>
+  </section>
+
+  <section id="redshift-estimation">
+    <h2><a href="#redshift-estimation">Redshift estimation</a></h2>
+    <p>
+      The spec-photoz redshift (<code>redshift_spz</code>) is estimated with a
+      k-nearest-neighbour regressor (K = 27) over eight features
+      (<code>redshift_qsoc</code>, <code>ebv</code>, <code>g_rp</code>,
+      <code>bp_g</code>, <code>bp_rp</code>, <code>g_w1</code>,
+      <code>w1_w2</code>, <code>phot_g_mean_mag</code>), trained on the
+      250,147 SDSS quasars that survive decontamination
+      (<code>quasars_sdss_clean_dr4.fits</code>) and applied to the full
+      <code>gaia_candidates_clean_dr4.fits</code> (1,574,949 sources), then
+      smoothed toward <code>redshift_qsoc</code>. The figures below are the
+      redshift block of <code>notebooks/2023-10-08_paper_figures.ipynb</code>
+      (cells 74&ndash;80) reproduced on the DR4 data, evaluated on the 15%
+      held-out test split (37,523 sources). Code:
+      <code>code/specphotoz.py</code>, <code>code/run_specphotoz_dr4.py</code>,
+      <code>code/make_redshift_plots.py</code>.
+    </p>
+    <figure>
+      <img src="plots/redshift_zscatter_sidebyside.png" alt="Gaia redshift_qsoc and spec-photoz redshift_spz vs SDSS redshift, side by side">
+      <figcaption>Estimated redshift against the SDSS spectroscopic redshift for
+      G &lt; 20.5: <code>redshift_qsoc</code> (left) and the spec-photoz
+      <code>redshift_spz</code> (right), log density with the one-to-one line.
+      The spec-photoz visibly tightens the scatter relative to the raw Gaia
+      redshift.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/redshift_error_cumulative.png" alt="Cumulative redshift error distribution">
+      <figcaption>Cumulative distribution of the redshift error
+      <code>|z &minus; z_SDSS|/(1+z_SDSS)</code> for G &lt; 20.0, comparing the raw
+      kNN estimate (grey), <code>redshift_qsoc</code> (purple), and the smoothed
+      <code>redshift_spz</code> (black). The spec-photoz sharply reduces the
+      catastrophic-outlier tail.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/redshift_outliers_vs_Gmax.png" alt="Redshift outlier fraction vs G magnitude limit">
+      <figcaption>Outlier fraction as a function of the cumulative G-magnitude
+      limit, for <code>|z&minus;z_SDSS|/(1+z_SDSS) &gt; 0.01, 0.1, 0.2</code>
+      (dashed, dotted, solid). Black = <code>redshift_spz</code>, purple =
+      <code>redshift_qsoc</code>. The spec-photoz substantially reduces the
+      catastrophic-outlier rate (e.g. at dz &gt; 0.2, 3.2% vs 7.3% for
+      <code>redshift_qsoc</code>), while being comparable at the tightest
+      threshold.</figcaption>
+    </figure>
+    <p>
+      Outlier fractions of the spec-photoz redshift
+      (<code>|z &minus; z_SDSS|/(1+z_SDSS) &gt; dz<sub>thresh</sub></code>) on the
+      held-out test split, DR4 vs the DR3 (Quaia v1) estimate:
+    </p>
+    <table>
+      <thead>
+        <tr><th>dz<sub>thresh</sub></th><th>G &lt; 20 (DR4)</th><th>G &lt; 20 (DR3)</th><th>G &lt; 20.5 (DR4)</th><th>G &lt; 20.5 (DR3)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.01</td><td>12.7%</td><td>24.5%</td><td>18.6%</td><td>37.1%</td></tr>
+        <tr><td>0.1</td><td>3.1%</td><td>9.6%</td><td>5.3%</td><td>16.3%</td></tr>
+        <tr><td>0.2</td><td>1.7%</td><td>5.9%</td><td>2.7%</td><td>8.7%</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The DR4 spec-photoz is a large improvement over DR3, roughly halving the
+      catastrophic-outlier rate at every threshold and magnitude cut.
+    </p>
+  </section>
+
+  <section id="comparison-plots">
+    <h2><a href="#comparison-plots">Sample comparison</a></h2>
+    <p>
+      Redshift and G-magnitude distributions across the DR4 candidate samples and
+      the spectroscopic cross-matches, following
+      <code>notebooks/2023-10-08_paper_figures.ipynb</code> ("Catalog properties").
+      Code: <code>code/make_comparison_plots.py</code>.
+    </p>
+    <figure>
+      <img src="plots/comparison_redshift_dist.png" alt="Redshift distribution across samples">
+      <figcaption>Redshift distribution (normalized step histogram, G &lt; 20.5).
+      Quaia <code>redshift_spz</code> (black), DR4 <code>redshift_qsoc</code> (grey),
+      DR3 <code>redshift_qsoc</code> (green), SDSS <code>z_sdss</code> (blue), and
+      DESI <code>z_desi</code> (burnt orange). Diamonds mark each median.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/comparison_gmag_dist.png" alt="G-magnitude distribution across samples">
+      <figcaption>G-magnitude distribution (log-scale step histogram) for the same
+      samples: Quaia G &lt; 20.5 (black), DR4 candidates (grey), DR3 candidates
+      (green), SDSS quasars (blue), DESI quasars (burnt orange).</figcaption>
+    </figure>
   </section>
 
   <!--
@@ -147,31 +370,42 @@
   </section>
   -->
 
-  <section id="xp-spectra-sample">
-    <h2><a href="#xp-spectra-sample">XP spectra sample</a></h2>
+  <section id="sdss-crossmatch">
+    <h2><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></h2>
     <p>
-      Ten bright quasars (G &lt; 19) sampled from the DR4 candidate table, shown
-      in a 5&times;2 grid. Each panel is the calibrated BP/RP mean spectrum —
-      flux in W nm<sup>-1</sup> m<sup>-2</sup> against wavelength in nm — with
-      the Gaia quasar redshift (<code>redshift_qsoc</code>) and G magnitude
-      labelled in the title.
+      The SDSS DR16Q quasar catalog (<code>SDSS_DR16Q_v4_slim.fits</code>,
+      638,022 quasars with <code>ZWARNING = 0</code>) was cross-matched against
+      the full <code>gaiadr4.gaia_source</code> held on Oak using a local
+      HEALPix-bucketed cone match (1&Prime;, nearest neighbour), rather than the
+      remote TAP archive. Result: <strong>436,051</strong> matches (68.3%)
+      written to <code>quasars_sdss_xgaiaall_dr4.fits</code>. Code:
+      <code>code/make_local_gaia_crossmatch.py</code>,
+      <code>code/make_sdss_xmatch_plots.py</code>.
     </p>
     <figure>
-      <img src="plots/xp_spectra_bright.png" alt="Ten calibrated Gaia DR4 XP spectra of bright quasar candidates, each labelled with redshift">
-      <figcaption>Figure 5. Calibrated Gaia DR4 XP mean spectra for ten bright
-      (G &lt; 19) quasar candidates, each panel annotated with its
-      <code>redshift_qsoc</code>.</figcaption>
+      <img src="plots/sdss_xmatch_sky.png" alt="Sky footprint of the SDSS x Gaia matches" style="max-width: 60%;">
+      <figcaption>Sky density of the matched SDSS quasars, tracing the SDSS
+      footprint.</figcaption>
     </figure>
-    <p>
-      The spectra come from the <code>XpContinuousMeanSpectrum</code> table,
-      which stores each spectrum as coefficients of a B-spline basis (51 bases
-      for BP, 55 for RP) rather than a direct flux array. Coefficients were
-      matched to the candidate <code>source_id</code>s and converted with
-      <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>,
-      merging BP and RP into a single spectrum per source. G magnitudes and
-      redshifts are from <code>quaia_parent_dr4-result.fits</code>
-      (<code>phot_g_mean_mag</code>, <code>redshift_qsoc</code>).
-    </p>
+    <figure>
+      <img src="plots/sdss_xmatch_z_compare.png" alt="Gaia candidate photometric redshift vs SDSS spectroscopic redshift">
+      <figcaption>Gaia candidate redshift (<code>redshift_qsoc</code>) against the
+      SDSS spectroscopic redshift, log density, with the one-to-one line.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/sdss_xmatch_dz_hist.png" alt="Histogram of SDSS minus Gaia redshift residuals">
+      <figcaption>Residual <code>z_SDSS &minus; z_qsoc</code> (median 0.0046,
+      &sigma; = 0.52), showing the large scatter of the Gaia photometric
+      redshifts.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/sdss_xmatch_outlier_fraction.png" alt="Outlier fraction vs cumulative G limit for SDSS">
+      <figcaption>Outlier fraction (&eta; = |z_phot &minus; z_SDSS| /
+      (1 + z_SDSS)) vs cumulative G limit, for &eta; &gt; 0.01, 0.1, 0.2.
+      Green = DR4, blue = DR3. DR4 (36.7%, 21.6%, 16.0%) is substantially better
+      than DR3 (47.1%, 38.4%, 35.0%) at the three thresholds &mdash; the DR4
+      <code>redshift_qsoc</code> estimates are markedly improved over DR3.</figcaption>
+    </figure>
   </section>
 
   <section id="desi-crossmatch">
@@ -190,10 +424,9 @@
       <code>code/make_desi_xmatch_plots.py</code>.
     </p>
     <figure>
-      <img src="plots/desi_xmatch_separation.png" alt="Histogram of DESI x Gaia candidate match separations">
-      <figcaption>Figure 6. Angular separation of the nearest DESI match for each
-      candidate. The distribution peaks sharply near zero (median
-      0.00095&Prime;) and cuts off at the 1&Prime; search radius.</figcaption>
+      <img src="plots/desi_xmatch_sky.png" alt="All-sky footprint of the DESI x Gaia candidate matches" style="max-width: 60%;">
+      <figcaption>Figure 6. Sky density of the matched candidates, tracing the
+      DESI footprint (extragalactic north and south caps).</figcaption>
     </figure>
     <figure>
       <img src="plots/desi_xmatch_z_compare.png" alt="Gaia candidate photometric redshift vs DESI spectroscopic redshift">
@@ -202,19 +435,21 @@
       matches where both are reported, on a log density scale. The dashed line
       is one-to-one.</figcaption>
     </figure>
-    <figure>
-      <img src="plots/desi_xmatch_dz_hist.png" alt="Histogram of DESI minus Gaia redshift residuals">
-      <figcaption>Figure 8. Residual <code>z_DESI &minus; z_qsoc</code>. The
-      distribution is centred near zero (median 0.0033) but broad
-      (&sigma; = 0.49), reflecting the large scatter of the Gaia photometric
-      redshift estimates.</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/desi_xmatch_dz_hist_wide.png" alt="Wide-range histogram of DESI minus Gaia redshift residuals">
-      <figcaption>Figure 9. The same redshift residual over the full range,
-      showing the long tails of catastrophic outliers (the residual spans
-      roughly &minus;5 to +5 in z).</figcaption>
-    </figure>
+    <div class="gallery two">
+      <figure>
+        <img src="plots/desi_xmatch_dz_hist.png" alt="Histogram of DESI minus Gaia redshift residuals">
+        <figcaption>Figure 8. Residual <code>z_DESI &minus; z_qsoc</code>. The
+        distribution is centred near zero (median 0.0033) but broad
+        (&sigma; = 0.49), reflecting the large scatter of the Gaia photometric
+        redshift estimates.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/desi_xmatch_dz_hist_wide.png" alt="Wide-range histogram of DESI minus Gaia redshift residuals">
+        <figcaption>Figure 9. The same redshift residual over the full range,
+        showing the long tails of catastrophic outliers (the residual spans
+        roughly &minus;5 to +5 in z).</figcaption>
+      </figure>
+    </div>
     <figure>
       <img src="plots/desi_xmatch_outlier_fraction.png" alt="Outlier fraction of the Gaia redshift as a function of cumulative G magnitude limit">
       <figcaption>Figure 10. Outlier fraction
@@ -229,11 +464,6 @@
       spec-photoz redshift reaches 40.1%, 17.5%, 9.0% &mdash; comparable to DR4
       at the tightest threshold but with far fewer catastrophic outliers.</figcaption>
     </figure>
-    <figure>
-      <img src="plots/desi_xmatch_sky.png" alt="All-sky footprint of the DESI x Gaia candidate matches">
-      <figcaption>Figure 11. Sky density of the matched candidates, tracing the
-      DESI footprint (extragalactic north and south caps).</figcaption>
-    </figure>
     <p>
       <strong>Quality checks:</strong> 99.78% of matches have
       <code>ZWARN = 0</code>; 97.8% are classified <code>SPECTYPE = QSO</code>
@@ -242,25 +472,30 @@
     </p>
   </section>
 
-  <section id="xp-spectra-waterfall">
-    <h2><a href="#xp-spectra-waterfall">XP spectra waterfall</a></h2>
+  <section id="xp-spectra-sample">
+    <h2><a href="#xp-spectra-sample">XP spectra sample</a></h2>
     <p>
-      The same DR4 calibrated XP spectra, stacked vertically and ordered by G
-      magnitude, to show how spectral quality degrades with faintness. Each
-      spectrum is normalized to its median flux and offset by a fixed step, so
-      the visible difference from top (bright, G &asymp; 16) to bottom (faint,
-      G &asymp; 21) is purely the signal-to-noise: smooth, well-defined
-      continuum and lines at the top collapse into noise at the bottom.
+      Ten bright quasars (G &lt; 19) sampled from the DR4 candidate table, shown
+      in a 5&times;2 grid. Each panel is the calibrated BP/RP mean spectrum —
+      flux in W nm<sup>-1</sup> m<sup>-2</sup> against wavelength in nm — with
+      the Gaia quasar redshift (<code>redshift_qsoc</code>) and G magnitude
+      labelled in the title.
     </p>
     <figure>
-      <img src="plots/xp_spectra_waterfall.png" alt="Stacked Gaia DR4 XP spectra ordered by G magnitude">
-      <figcaption>Figure 3. Gaia DR4 XP spectra stacked by G magnitude
-      (bright &rarr; faint, top &rarr; bottom), color-coded by G.</figcaption>
+      <img src="plots/xp_spectra_bright.png" alt="Ten calibrated Gaia DR4 XP spectra of bright quasar candidates, each labelled with redshift">
+      <figcaption>Figure 12. Calibrated Gaia DR4 XP mean spectra for ten bright
+      (G &lt; 19) quasar candidates, each panel annotated with its
+      <code>redshift_qsoc</code>.</figcaption>
     </figure>
     <p>
-      The colorbar gives the G magnitude (<code>phot_g_mean_mag</code>). This is
-      the "good to bad" view of the sample: 37 quasars spanning
-      G = 16.1&ndash;21.3, selected uniformly in magnitude.
+      The spectra come from the <code>XpContinuousMeanSpectrum</code> table,
+      which stores each spectrum as coefficients of a B-spline basis (51 bases
+      for BP, 55 for RP) rather than a direct flux array. Coefficients were
+      matched to the candidate <code>source_id</code>s and converted with
+      <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>,
+      merging BP and RP into a single spectrum per source. G magnitudes and
+      redshifts are from <code>quaia_parent_dr4-result.fits</code>
+      (<code>phot_g_mean_mag</code>, <code>redshift_qsoc</code>).
     </p>
   </section>
 

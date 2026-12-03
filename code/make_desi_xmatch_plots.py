@@ -184,8 +184,8 @@ def main():
     okG = np.isfinite(eta) & np.isfinite(g_arr)
     okG3 = np.isfinite(eta3) & np.isfinite(g_arr3)
     okGq = np.isfinite(etaq) & np.isfinite(g_arrq)
-    G_maxs = np.arange(18.0, 21.01, 0.1)
-    G_maxs_q = G_maxs[G_maxs <= 20.0]
+    G_maxs = np.round(np.arange(18.0, 21.01, 0.1), 1)
+    G_maxs_q = G_maxs[G_maxs <= 20.5]
     lss = ['-', '--', ':']
     fig, ax = plt.subplots(figsize=(7, 4.5))
     for it, t in enumerate(dz_threshs):

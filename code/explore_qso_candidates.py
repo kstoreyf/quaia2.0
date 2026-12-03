@@ -40,9 +40,13 @@ def main():
     plt.close(fig)
 
     # --- G magnitude histogram --------------------------------------------
+    # 0.1-mag bins aligned to multiples of 0.1, so edges fall exactly on the
+    # G = 20.0 and G = 20.5 catalog cuts.
+    g_lo = np.floor(g.min() * 10) / 10
+    g_hi = np.ceil(g.max() * 10) / 10
+    g_bins = np.arange(g_lo, g_hi + 0.1, 0.1)
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.hist(g, bins=np.linspace(g.min(), g.max(), 66), histtype="step",
-            color="black", lw=1.5)
+    ax.hist(g, bins=g_bins, histtype="step", color="black", lw=1.5)
     ax.set_yscale("log")
     ax.set_xlabel("$G$ (phot_g_mean_mag)")
     ax.set_ylabel("Number of candidates")

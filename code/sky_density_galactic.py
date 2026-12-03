@@ -33,11 +33,11 @@ def main():
     counts = np.bincount(ipix, minlength=npix).astype(np.float64)
     counts = np.where(counts > 0, counts, hp.UNSEEN)
 
-    fig = plt.figure(figsize=(9, 4.8))
+    fig = plt.figure(figsize=(3.6, 1.9))
     hp.mollview(
         counts, coord="G", nest=True, norm="log", cmap="plasma",
         title="DR4 QSO candidates — all-sky density (Galactic)",
-        hold=True, min=1, max=counts[counts != hp.UNSEEN].max(),
+        hold=True, min=1, max=100000,
     )
     hp.graticule()
     cax = next(a for a in fig.axes if a.get_label() == "<colorbar>")

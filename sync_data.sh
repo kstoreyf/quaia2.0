@@ -10,9 +10,13 @@
 set -euo pipefail
 
 # --- configuration (edit, or override via environment) --------------------
-HOST="${SHERLOCK_HOST:-sherlock}"                 # SSH alias in ~/.ssh/config
+# SSH alias for Sherlock. Define it in ~/.ssh/config on this machine, e.g.:
+#   Host sher
+#     HostName login.sherlock.stanford.edu
+#     User kstoreyf
+HOST="${SHERLOCK_HOST:-sher}"
 REMOTE_DIR="/scratch/users/kstoreyf/quaia2.0/data"  # where the files live on Sherlock
-LOCAL_DIR="${LOCAL_DIR:-./quaia2.0-data}"         # local destination directory
+LOCAL_DIR="${LOCAL_DIR:-./data}"                  # local destination directory
 
 # Core data products (docs/data.html "Files" table).
 FILES=(
