@@ -20,7 +20,7 @@ QSO sample selection (matches gaia-quasars-lss 2025-11-02_DESI_quantities):
     report their redshift quality via ZWARN (no pre-filter, so the caller
     can apply ZWARN==0 themselves).
 
-Match radius: 1 arcsec (0.00028 deg), matching the QUaIA/unWISE cross-match.
+Match radius: 1 arcsec (0.00028 deg), matching the Quaia/unWISE cross-match.
 
 Matching is done with a 3-D cKDTree on unit vectors (chord distance).  For
 each candidate the nearest DESI QSO within the radius is kept, along with the

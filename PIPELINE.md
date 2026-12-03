@@ -1,6 +1,6 @@
-# QUaIA 2.0 pipeline
+# Quaia 2.0 pipeline
 
-Re-run of the QUaIA pipeline on Gaia DR4 quasar candidates. This documents the
+Re-run of the Quaia pipeline on Gaia DR4 quasar candidates. This documents the
 steps, the data each step consumes/produces, and the scripts/functions that
 implement them. Principle: reuse the orig-repo code (`gaia-quasars-lss`) as much
 as possible, calling its functions from thin driver scripts rather than editing.

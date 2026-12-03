@@ -27,6 +27,10 @@ FILES=(
   desi_qso_xgaia_dr4.fits
   quaia2.0.0_G20.0.fits
   quaia2.0.0_G20.5.fits
+  maps/selection_function_NSIDE64_G20.0.fits
+  maps/selection_function_NSIDE64_G20.5.fits
+  randoms/random2.0.0_G20.0_10x.fits
+  randoms/random2.0.0_G20.5_10x.fits
 )
 
 # Optionally sync only the files given as arguments:
@@ -56,7 +60,9 @@ mkdir -p "$LOCAL_DIR"
 
 for f in "${FILES[@]}"; do
   echo "==> ${f}"
-  rsync -avP --checksum "${HOST}:${REMOTE_DIR}/${f}" "$LOCAL_DIR/"
+  d="$(dirname "$f")"
+  mkdir -p "$LOCAL_DIR/$d"
+  rsync -avP --checksum "${HOST}:${REMOTE_DIR}/${f}" "$LOCAL_DIR/$d/"
 done
 
 echo "Synced ${#FILES[@]} file(s) to ${LOCAL_DIR}/"

@@ -1,12 +1,8 @@
-"""Rebuild the XP spectra figure (Figure 12) directly from the in-progress
-``xp_chunks/chunk_*.parquet`` files written by ``build_xp.py``.
+"""XP spectra sample: a random set of G > 19 quasars from quaia2.0.0.
 
-Unlike ``extract_and_plot.py`` (which reads the Oak ``XpContinuousMeanSpectrum``
-mirror), this pulls the BP/RP coefficients out of the chunks themselves, to
-verify that the chunked output is readable and calibratable. Because the build
-is still sweeping across the sky in source_id (healpix) order, only candidates
-in the already-processed region are available; we pick the 10 brightest
-(G < 19) candidates that are actually present in the chunks.
+Samples a fixed number of quasars with 19 < G < 20.5 from the quaia2.0.0
+catalog, reads their BP/RP coefficients (+ correlations) out of the DR4 XP
+chunk files, calibrates them with gaiaxpy, and plots them in a grid.
 """
 
 import glob
@@ -18,11 +14,17 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 import pyarrow.parquet as pq
+from astropy.table import Table
 from gaiaxpy import calibrate
 
-CHUNK_DIR = "/scratch/users/kstoreyf/quaia2.0/data/xp_chunks"
-INFO_PATH = "/scratch/users/kstoreyf/quaia2.0/data/parent_info.npz"
-OUT_PNG = "/home/users/kstoreyf/quaia2.0/docs/plots/xp_spectra_bright.png"
+CHUNK_DIR = "/scratch/users/kstoreyf/quaia2.0/data/xp_chunks_corr_old"
+CAT_PATH = "/scratch/users/kstoreyf/quaia2.0/data/quaia2.0.0_G20.5.fits"
+OUT_PNG = "/home/users/kstoreyf/quaia2.0/docs/plots/xp_spectra_sample.png"
+
+N_SAMPLE = 10
+G_LO = 19.0
+G_HI = 20.5
+SEED = 42
 
 COLS = [
     "source_id", "solution_id",
@@ -43,59 +45,87 @@ LINES = [
 ]
 
 
-def index_chunks():
-    """Map every source_id in the chunks to its chunk file."""
+def build_index():
+    """Map source_id -> chunk file via per-chunk source_id min/max metadata."""
     chunks = sorted(glob.glob(os.path.join(CHUNK_DIR, "chunk_*.parquet")))
-    sid_to_chunk = {}
+    mins, maxs, paths = [], [], []
+    dropped = 0
     for c in chunks:
-        t = pq.read_table(c, columns=["source_id"])
-        for s in t["source_id"].to_numpy():
-            sid_to_chunk[int(s)] = c
-    print(f"indexed {len(sid_to_chunk):,} source_ids from {len(chunks):,} chunks",
-          flush=True)
-    return sid_to_chunk
+        pf = pq.ParquetFile(c)
+        md = pf.metadata
+        mn, mx = None, None
+        for j in range(md.num_row_groups):
+            rg = md.row_group(j)
+            for i in range(rg.num_columns):
+                col = rg.column(i)
+                if col.path_in_schema == "source_id" and col.statistics is not None \
+                        and col.statistics.has_min_max:
+                    mn = col.statistics.min if mn is None else min(mn, col.statistics.min)
+                    mx = col.statistics.max if mx is None else max(mx, col.statistics.max)
+        if mn is None or mx is None:
+            dropped += 1
+            continue
+        mins.append(mn)
+        maxs.append(mx)
+        paths.append(c)
+    mins = np.array(mins, dtype=np.int64)
+    maxs = np.array(maxs, dtype=np.int64)
+    paths = np.array(paths, dtype=object)
+    order = np.argsort(mins, kind="stable")
+    print(f"indexed {len(paths):,} chunks ({dropped} dropped, no stats)", flush=True)
+    return mins[order], maxs[order], paths[order]
 
 
-def read_source_coeffs(chunk_path, sid):
-    """Read the full coefficient row for one source_id from its chunk."""
-    t = pq.read_table(chunk_path, columns=COLS)
-    arr = t["source_id"].to_numpy()
-    hit = np.flatnonzero(arr == sid)
-    if hit.size == 0:
+def find_chunk(sid, mins, maxs, paths):
+    idx = np.searchsorted(mins, sid, side="right") - 1
+    if idx < 0 or idx >= len(paths):
         return None
-    return {n: t[n][hit[0]].as_py() for n in COLS}
+    if mins[idx] <= sid <= maxs[idx]:
+        return paths[idx]
+    return None
+
+
+def read_coeffs(chunk_path, sid):
+    t = pq.read_table(chunk_path, columns=COLS,
+                      filters=[("source_id", "==", sid)])
+    if t.num_rows == 0:
+        return None
+    return {n: t[n][0].as_py() for n in COLS}
 
 
 def main():
-    sid_to_chunk = index_chunks()
+    cat = Table.read(CAT_PATH, memmap=True)
+    g = np.asarray(cat["phot_g_mean_mag"], dtype=np.float64)
+    z = np.asarray(cat["redshift_quaia"], dtype=np.float64)
+    sid = np.asarray(cat["source_id"], dtype=np.int64)
 
-    d = np.load(INFO_PATH)
-    sid_all = d["source_id"]
-    g = d["phot_g_mean_mag"]
-    z = d["redshift_qsoc"]
-
-    mask = (~np.isnan(g)) & (g < 19) & (~np.isnan(z)) & (z > 0)
+    mask = (~np.isnan(g)) & (g > G_LO) & (g < G_HI) & (~np.isnan(z)) & (z > 0)
     idx = np.where(mask)[0]
-    bright = idx[np.argsort(g[idx])]  # brightest first
+    print(f"{len(idx):,} sources with {G_LO} < G < {G_HI} and z > 0", flush=True)
+
+    rng = np.random.default_rng(SEED)
+    sampled = rng.choice(idx, size=min(N_SAMPLE * 3, len(idx)), replace=False)
+
+    mins, maxs, paths = build_index()
 
     rows = []  # (source_id, redshift, gmag, coeff dict)
-    for i in bright:
-        s = int(sid_all[i])
-        if s not in sid_to_chunk:
+    for i in sampled:
+        s = int(sid[i])
+        cp = find_chunk(s, mins, maxs, paths)
+        if cp is None:
             continue
-        coeffs = read_source_coeffs(sid_to_chunk[s], s)
+        coeffs = read_coeffs(cp, s)
         if coeffs is None:
             continue
         rows.append((s, float(z[i]), float(g[i]), coeffs))
-        if len(rows) == 10:
+        if len(rows) == N_SAMPLE:
             break
 
-    print(f"got {len(rows)} bright spectra from chunks", flush=True)
+    print(f"got {len(rows)} spectra", flush=True)
     if not rows:
-        print("no bright candidates found in the processed region yet", flush=True)
+        print("no spectra found", flush=True)
         return
 
-    rows.sort(key=lambda r: r[2])  # order by G magnitude (brightest first)
     df = pd.DataFrame([r[3] for r in rows])
     print("calibrating (DR4) ...", flush=True)
     spectra, wl = calibrate(df, release="dr4", input_correction=True,
@@ -104,7 +134,9 @@ def main():
     flux_map = {int(row["source_id"]): np.asarray(row["flux"])
                 for _, row in spectra.iterrows()}
 
-    fig, axes = plt.subplots(5, 2, figsize=(11, 14.4))
+    nrow = (len(rows) + 1) // 2
+    fig, axes = plt.subplots(nrow, 2, figsize=(11, 2.9 * nrow))
+    axes = np.atleast_2d(axes)
     for k, (s, zz, gg, _) in enumerate(rows):
         ax = axes.flat[k]
         ax.plot(wl, flux_map[s], lw=1.0, color="black")
@@ -115,14 +147,17 @@ def main():
                 ax.text(x, 0.96, name, transform=ax.get_xaxis_transform(),
                         rotation=90, fontsize=6, color="grey",
                         va="top", ha="right")
-        ax.set_title(f"{s}\nz_qsoc = {zz:.3f}   G = {gg:.1f}", fontsize=8)
+        ax.set_title(f"{s}\nz = {zz:.3f}   G = {gg:.1f}", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.grid(alpha=0.25)
         ax.set_xlabel("wavelength (nm)", fontsize=7)
         ax.set_ylabel("flux (W nm$^{-1}$ m$^{-2}$)", fontsize=7)
 
-    fig.suptitle("Gaia DR4 calibrated XP spectra — 10 bright (G < 19) quasar "
-                 "candidates (from in-progress chunks)", fontsize=12)
+    for k in range(len(rows), axes.size):
+        axes.flat[k].axis("off")
+
+    fig.suptitle(f"Gaia DR4 calibrated XP spectra — random G > {G_LO:.0f} "
+                 f"quasars from quaia2.0.0", fontsize=12)
     fig.tight_layout(rect=[0, 0, 1, 0.97])
     os.makedirs(os.path.dirname(OUT_PNG), exist_ok=True)
     fig.savefig(OUT_PNG, dpi=150)

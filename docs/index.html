@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quaia 2.0 — Plots</title>
+  <title>Quaia 2.0.0</title>
   <style>
     :root {
       --fg: #1a1a1a;
@@ -53,10 +53,10 @@
     th { background: var(--code-bg); font-weight: 600; }
     .toc { font-size: 0.95rem; }
     .toc a { color: var(--accent); }
-    .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; }
-    .tab { padding: 0.5rem 1rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-size: 0.95rem; }
-    .tab.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
-    .tab:hover { color: var(--fg); }
+    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; padding-bottom: 0.75rem; }
+    .tab { padding: 0.4rem 1.1rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; border: 1px solid var(--rule); border-radius: 999px; }
+    .tab.active { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .tab:hover { color: var(--accent); border-color: var(--accent); }
     footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
   </style>
 </head>
@@ -64,14 +64,26 @@
 <div class="wrap">
 
   <header>
-    <h1>Quaia 2.0 — Plots</h1>
-    <p>Quasars with Gaia DR4 (and more). Generated figures and notes.</p>
+    <h1>Quaia 2.0.0</h1>
+    <p>Quasars with Gaia DR4 — the original Quaia pipeline, rerun on DR4.</p>
   </header>
 
   <nav class="tabs">
-    <a class="tab active" href="index.html">Docs</a>
+    <a class="tab active" href="index.html">Quaia 2.0.0</a>
+    <a class="tab" href="explorations.html">Explorations</a>
     <a class="tab" href="data.html">Data</a>
   </nav>
+
+  <p>
+    This page documents <strong>Quaia 2.0.0</strong>, built by rerunning the
+    original Quaia pipeline (which produced Quaia v1 from Gaia DR3) on the Gaia
+    DR4 quasar candidates. The pipeline steps below &mdash; candidate superset,
+    decontamination, spec-photoz redshift estimation, and the selection function
+    &mdash; mirror Quaia v1. The final catalogs are
+    <code>quaia2.0.0_G20.0.fits</code> and <code>quaia2.0.0_G20.5.fits</code>.
+    Exploratory analyses (SDSS/DESI cross-matches, XP spectra) live on the
+    <a href="explorations.html">Explorations</a> page.
+  </p>
 
   <nav class="toc">
     <strong>Contents</strong>
@@ -83,9 +95,6 @@
       <li><a href="#redshift-estimation">Redshift estimation</a></li>
       <li><a href="#comparison-plots">Quaia 2.0.0 sample</a></li>
       <li><a href="#selection-function">Selection function</a></li>
-      <li><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></li>
-      <li><a href="#desi-crossmatch">DESI DR1 cross-match</a></li>
-      <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
       <!-- Add a <li><a href="#new-section-id">Section title</a></li> here for each new section -->
     </ul>
   </nav>
@@ -386,152 +395,46 @@
       3.4, and 4.6&nbsp;&mu;m); a <code>_nozodi</code> variant drops them.
     </p>
     <p>
-      The figure below shows the resulting selection function for both magnitude
-      cuts (<code>G&nbsp;&lt;&nbsp;20.0</code> top, <code>G&nbsp;&lt;&nbsp;20.5</code>
-      bottom) and both fits (zodi left, no-zodi right). The zodiacal-light terms
-      have a negligible effect on the v2 fit (&asymp;0.7% rms over nonzero
-      pixels), much smaller than in v1.
+      The figures below show the zodiacal-light fit for both magnitude cuts
+      (top row), the random catalogs (10&times;) drawn from them (middle row), and
+      the fractional residual of the GP model against the actual catalog (bottom
+      row). The zodiacal-light terms have a negligible effect on the v2 fit
+      (&asymp;0.7% rms over nonzero pixels), much smaller than in v1.
     </p>
-    <figure>
-      <img src="plots/selection_function_grid.png" alt="2x2 grid of selection-function maps for G<20.0 and G<20.5, with and without zodiacal-light templates">
-      <figcaption>Selection-function maps (HEALPix nside=64, Galactic coordinates)
-      for <code>G&nbsp;&lt;&nbsp;20.0</code> (top) and
-      <code>G&nbsp;&lt;&nbsp;20.5</code> (bottom), with zodiacal-light templates
-      (left) and without (right).</figcaption>
-    </figure>
-  </section>
-
-  <section id="sdss-crossmatch">
-    <h2><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></h2>
-    <p>
-      The SDSS DR16Q quasar catalog (<code>SDSS_DR16Q_v4_slim.fits</code>,
-      638,022 quasars with <code>ZWARNING = 0</code>) was cross-matched against
-      the full <code>gaiadr4.gaia_source</code> held on Oak using a local
-      HEALPix-bucketed cone match (1&Prime;, nearest neighbour), rather than the
-      remote TAP archive. Result: <strong>436,051</strong> matches (68.3%)
-      written to <code>quasars_sdss_xgaiaall_dr4.fits</code>. Code:
-      <code>code/make_local_gaia_crossmatch.py</code>,
-      <code>code/make_sdss_xmatch_plots.py</code>.
-    </p>
-    <figure>
-      <img src="plots/sdss_xmatch_sky.png" alt="Sky footprint of the SDSS x Gaia matches" style="max-width: 60%;">
-      <figcaption>Sky density of the matched SDSS quasars, tracing the SDSS
-      footprint.</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/sdss_xmatch_z_compare.png" alt="Gaia candidate photometric redshift vs SDSS spectroscopic redshift">
-      <figcaption>Gaia candidate redshift (<code>redshift_qsoc</code>) against the
-      SDSS spectroscopic redshift, log density, with the one-to-one line.</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/sdss_xmatch_dz_hist.png" alt="Histogram of SDSS minus Gaia redshift residuals">
-      <figcaption>Residual <code>z_SDSS &minus; z_qsoc</code> (median 0.0046,
-      &sigma; = 0.52), showing the large scatter of the Gaia photometric
-      redshifts.</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/sdss_xmatch_outlier_fraction.png" alt="Outlier fraction vs cumulative G limit for SDSS">
-      <figcaption>Outlier fraction (&eta; = |z_phot &minus; z_SDSS| /
-      (1 + z_SDSS)) vs cumulative G limit, for &eta; &gt; 0.01, 0.1, 0.2.
-      Green = DR4, blue = DR3. DR4 (36.7%, 21.6%, 16.0%) is substantially better
-      than DR3 (47.1%, 38.4%, 35.0%) at the three thresholds &mdash; the DR4
-      <code>redshift_qsoc</code> estimates are markedly improved over DR3.</figcaption>
-    </figure>
-  </section>
-
-  <section id="desi-crossmatch">
-    <h2><a href="#desi-crossmatch">DESI DR1 cross-match</a></h2>
-    <p>
-      The DR4 quasar-candidate parent table was cross-matched against the DESI
-      Data Release 1 AGN/QSO value-added catalog
-      (<code>agnqso_desi.fits</code>, 17,995,599 rows) using the QuasarNet
-      (<code>AGN_MASKBITS</code> bit <code>QN</code>) subset of
-      <strong>1,418,370</strong> quasars, with a <strong>1&Prime;</strong> match
-      radius and nearest-neighbour deduplication. Result:
-      <strong>562,910</strong> candidate&ndash;DESI matches (all unique
-      candidates) written to
-      <code>gaia_dr4_qso_candidates_xdesi.fits</code>. Code:
-      <code>code/make_desi_crossmatch.py</code>,
-      <code>code/make_desi_xmatch_plots.py</code>.
-    </p>
-    <figure>
-      <img src="plots/desi_xmatch_sky.png" alt="All-sky footprint of the DESI x Gaia candidate matches" style="max-width: 60%;">
-      <figcaption>Figure 6. Sky density of the matched candidates, tracing the
-      DESI footprint (extragalactic north and south caps).</figcaption>
-    </figure>
-    <figure>
-      <img src="plots/desi_xmatch_z_compare.png" alt="Gaia candidate photometric redshift vs DESI spectroscopic redshift">
-      <figcaption>Figure 7. Gaia candidate redshift (<code>redshift_qsoc</code>)
-      against the DESI spectroscopic redshift (<code>Z</code>) for the 553,954
-      matches where both are reported, on a log density scale. The dashed line
-      is one-to-one.</figcaption>
-    </figure>
     <div class="gallery two">
       <figure>
-        <img src="plots/desi_xmatch_dz_hist.png" alt="Histogram of DESI minus Gaia redshift residuals">
-        <figcaption>Figure 8. Residual <code>z_DESI &minus; z_qsoc</code>. The
-        distribution is centred near zero (median 0.0033) but broad
-        (&sigma; = 0.49), reflecting the large scatter of the Gaia photometric
-        redshift estimates.</figcaption>
+        <img src="plots/selection_function_G20.0.png" alt="Selection function for G < 20.0">
+        <figcaption>Selection function, <code>G&nbsp;&lt;&nbsp;20.0</code>.</figcaption>
       </figure>
       <figure>
-        <img src="plots/desi_xmatch_dz_hist_wide.png" alt="Wide-range histogram of DESI minus Gaia redshift residuals">
-        <figcaption>Figure 9. The same redshift residual over the full range,
-        showing the long tails of catastrophic outliers (the residual spans
-        roughly &minus;5 to +5 in z).</figcaption>
+        <img src="plots/selection_function_G20.5.png" alt="Selection function for G < 20.5">
+        <figcaption>Selection function, <code>G&nbsp;&lt;&nbsp;20.5</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/selection_function_randoms_G20.0.png" alt="Density map of the G<20.0 random catalog drawn from the selection function">
+        <figcaption>Random catalog density (10&times;),
+        <code>G&nbsp;&lt;&nbsp;20.0</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/selection_function_randoms_G20.5.png" alt="Density map of the G<20.5 random catalog drawn from the selection function">
+        <figcaption>Random catalog density (10&times;),
+        <code>G&nbsp;&lt;&nbsp;20.5</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/selection_function_residual_G20.0.png" alt="Fractional residual of the GP model against the actual G<20.0 catalog">
+        <figcaption>Residual <code>(model &minus; data) / data</code>,
+        <code>G&nbsp;&lt;&nbsp;20.0</code> (grey = no quasars).</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/selection_function_residual_G20.5.png" alt="Fractional residual of the GP model against the actual G<20.5 catalog">
+        <figcaption>Residual <code>(model &minus; data) / data</code>,
+        <code>G&nbsp;&lt;&nbsp;20.5</code> (grey = no quasars).</figcaption>
       </figure>
     </div>
-    <figure>
-      <img src="plots/desi_xmatch_outlier_fraction.png" alt="Outlier fraction of the Gaia redshift as a function of cumulative G magnitude limit">
-      <figcaption>Figure 10. Outlier fraction
-      (&eta; = |z_phot &minus; z_DESI| / (1 + z_DESI)) as a function of the
-      cumulative G-magnitude limit, for thresholds
-      &eta; &gt; 0.01, 0.1, 0.2. Burnt orange = DR4, blue = DR3, grey = the
-      original Quaia (G &lt; 20.5) catalog redshift
-      (<code>redshift_spz</code>, 303,781 matches), shown only up to
-      G = 20.0. The DR4 redshifts are
-      substantially better than DR3: at the three thresholds DR4 reaches
-      38.6%, 22.6%, 16.2% versus DR3's 50.5%, 41.8%, 38.1%. The Quaia
-      spec-photoz redshift reaches 40.1%, 17.5%, 9.0% &mdash; comparable to DR4
-      at the tightest threshold but with far fewer catastrophic outliers.</figcaption>
-    </figure>
-    <p>
-      <strong>Quality checks:</strong> 99.78% of matches have
-      <code>ZWARN = 0</code>; 97.8% are classified <code>SPECTYPE = QSO</code>
-      (2.15% <code>GALAXY</code>, 0.055% <code>STAR</code>); and only 4.25% of
-      candidates have more than one DESI object within 1&Prime;.
-    </p>
-  </section>
-
-  <section id="xp-spectra-sample">
-    <h2><a href="#xp-spectra-sample">XP spectra sample</a></h2>
-    <p>
-      Ten bright quasars (G &lt; 19) sampled from the DR4 candidate table, shown
-      in a 5&times;2 grid. Each panel is the calibrated BP/RP mean spectrum —
-      flux in W nm<sup>-1</sup> m<sup>-2</sup> against wavelength in nm — with
-      the Gaia quasar redshift (<code>redshift_qsoc</code>) and G magnitude
-      labelled in the title.
-    </p>
-    <figure>
-      <img src="plots/xp_spectra_bright.png" alt="Ten calibrated Gaia DR4 XP spectra of bright quasar candidates, each labelled with redshift">
-      <figcaption>Figure 12. Calibrated Gaia DR4 XP mean spectra for ten bright
-      (G &lt; 19) quasar candidates, each panel annotated with its
-      <code>redshift_qsoc</code>.</figcaption>
-    </figure>
-    <p>
-      The spectra come from the <code>XpContinuousMeanSpectrum</code> table,
-      which stores each spectrum as coefficients of a B-spline basis (51 bases
-      for BP, 55 for RP) rather than a direct flux array. Coefficients were
-      matched to the candidate <code>source_id</code>s and converted with
-      <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>,
-      merging BP and RP into a single spectrum per source. G magnitudes and
-      redshifts are from <code>quaia_parent_dr4-result.fits</code>
-      (<code>phot_g_mean_mag</code>, <code>redshift_qsoc</code>).
-    </p>
   </section>
 
   <footer>
-    Updated on <span id="updated">—</span>. Generated by the QUaIA 2.0 pipeline.
+    Updated on <span id="updated">—</span>. Generated by the Quaia 2.0 pipeline.
   </footer>
 
 </div>

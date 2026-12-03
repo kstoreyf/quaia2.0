@@ -1,51 +1,102 @@
-"""Selection-function maps: zodi vs no-zodi, for both G cuts (2x2)."""
+"""Selection-function docs figures: the zodi fit for both G cuts, the random
+catalog density maps drawn from them, and the fractional residual of the GP
+model against the actual catalog.
+
+Layout (arranged in docs/index.html, 2x3 grid):
+  [ sel G < 20.0 ] [ sel G < 20.5 ]
+  [ rand G < 20.0 ] [ rand G < 20.5 ]
+  [ res G < 20.0 ] [ res G < 20.5 ]
+"""
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import healpy as hp
+import numpy as np
+from astropy.table import Table
 
-DATA = "/scratch/users/kstoreyf/quaia2.0/data/maps"
-OUT = "/home/users/kstoreyf/quaia2.0-selfunc-docs/docs/plots"
+MAPS = "/scratch/users/kstoreyf/quaia2.0/data/maps"
+CAT = "/scratch/users/kstoreyf/quaia2.0/data"
+OUT = "/home/users/kstoreyf/quaia2.0/docs/plots"
 
-CMAP = "plasma"
-VMIN, VMAX = 0.0, 1.0
+NSIDE = 64
+CMAP_SEL = "plasma"
+CMAP_RESID = "coolwarm_r"
+VMAX_SEL = 1.0
+VMAX_RESID = 0.5
 
 
-def main():
-    panels = [
-        ("20.0", ""),
-        ("20.0", "_nozodi"),
-        ("20.5", ""),
-        ("20.5", "_nozodi"),
-    ]
-
-    norm = mpl.colors.Normalize(vmin=VMIN, vmax=VMAX)
-    cmap = plt.get_cmap(CMAP)
-
-    fig = plt.figure(figsize=(12, 7))
-    for i, (gcut, tag) in enumerate(panels):
-        fn = f"{DATA}/selection_function_NSIDE64_G{gcut}{tag}.fits"
-        m = hp.read_map(fn)
-        label = f"G < {gcut}" + (" (no zodi)" if tag else " (zodi)")
-        hp.mollview(
-            m, fig=fig, sub=(2, 2, i + 1), coord=["C", "G"],
-            cmap=cmap, norm=norm, min=VMIN, max=VMAX,
-            title=label, cbar=False,
-        )
-        hp.graticule()
-
-    cax = fig.add_axes([0.93, 0.11, 0.02, 0.77])
-    sm = mpl.cm.ScalarMappable(cmap=cmap, norm=norm)
-    sm.set_array([])
-    cb = fig.colorbar(sm, cax=cax)
-    cb.set_label("completeness")
-
-    fig.savefig(f"{OUT}/selection_function_grid.png", dpi=150,
-                bbox_inches="tight")
+def _save_mollview(m, fn, title, cmap, vmin, vmax, unit):
+    fig = plt.figure(figsize=(7, 4))
+    norm = mpl.colors.Normalize(vmin=vmin, vmax=vmax)
+    hp.mollview(m, fig=fig, coord=["C", "G"], cmap=cmap, norm=norm,
+                min=vmin, max=vmax, title=title, unit=unit, hold=True)
+    hp.graticule()
+    fig.savefig(fn, dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print(f"wrote selection_function_grid.png")
+    print("wrote", fn)
+
+
+def _save_mollview_log(m, fn, title, cmap, unit):
+    fig = plt.figure(figsize=(7, 4))
+    hp.mollview(m, fig=fig, coord=["C", "G"], cmap=cmap, norm="log",
+                title=title, unit=unit, hold=True)
+    hp.graticule()
+    fig.savefig(fn, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", fn)
+
+
+def selection_functions():
+    for gcut in ("20.0", "20.5"):
+        m = hp.read_map(f"{MAPS}/selection_function_NSIDE64_G{gcut}.fits")
+        _save_mollview(
+            m, f"{OUT}/selection_function_G{gcut}.png",
+            title=f"Selection function — G < {gcut}",
+            cmap=CMAP_SEL, vmin=0.0, vmax=VMAX_SEL, unit="completeness",
+        )
+
+
+def random_densities():
+    npix = hp.nside2npix(NSIDE)
+    area = hp.nside2pixarea(NSIDE, degrees=True)  # deg^2 per pixel
+    for gcut in ("20.0", "20.5"):
+        t = Table.read(f"{CAT}/randoms/random2.0.0_G{gcut}_10x.fits", memmap=True)
+        pix = hp.ang2pix(NSIDE, np.asarray(t["ra"]), np.asarray(t["dec"]),
+                         lonlat=True)
+        counts = np.bincount(pix, minlength=npix).astype(float)
+        dens = counts / area  # per deg^2
+        dens = np.where(dens > 0, dens, hp.UNSEEN)
+        _save_mollview_log(
+            dens, f"{OUT}/selection_function_randoms_G{gcut}.png",
+            title=f"Random catalog density (10x) — G < {gcut}",
+            cmap=CMAP_SEL, unit="deg$^{-2}$",
+        )
+
+
+def residuals():
+    npix = hp.nside2npix(NSIDE)
+    for gcut in ("20.0", "20.5"):
+        cat = Table.read(f"{CAT}/quaia2.0.0_G{gcut}.fits", memmap=True)
+        pix = hp.ang2pix(NSIDE, np.asarray(cat["ra"]), np.asarray(cat["dec"]),
+                         lonlat=True)
+        data = np.bincount(pix, minlength=npix).astype(float)
+        ypred = hp.read_map(f"{MAPS}/y_pred_selection_function_NSIDE64_G{gcut}.fits")
+
+        resid = np.full(npix, hp.UNSEEN, dtype=float)
+        ok = data > 0
+        resid[ok] = ypred[ok] / data[ok] - 1.0
+
+        _save_mollview(
+            resid, f"{OUT}/selection_function_residual_G{gcut}.png",
+            title=f"Residual — (model − data) / data, G < {gcut}",
+            cmap=CMAP_RESID, vmin=-VMAX_RESID, vmax=VMAX_RESID,
+            unit="(y_pred / data) − 1",
+        )
 
 
 if __name__ == "__main__":
-    main()
+    selection_functions()
+    random_densities()
+    residuals()

@@ -1,6 +1,6 @@
 # quaia2.0
 
-Quasars with Gaia DR4 (and more). Re-run of the QUaIA pipeline
+Quasars with Gaia DR4 (and more). Re-run of the Quaia pipeline
 (see `kstoreyf/gaia-quasars-lss`) on the Gaia DR4 quasar candidates.
 
 ## Input data
