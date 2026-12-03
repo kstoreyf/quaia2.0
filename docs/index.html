@@ -95,6 +95,7 @@
       <li><a href="#redshift-estimation">Redshift estimation</a></li>
       <li><a href="#comparison-plots">Quaia 2.0.0 sample</a></li>
       <li><a href="#selection-function">Selection function</a></li>
+      <li><a href="#v1-v2-comparison">Quaia 2.0.0 vs Quaia v1</a></li>
       <!-- Add a <li><a href="#new-section-id">Section title</a></li> here for each new section -->
     </ul>
   </nav>
@@ -431,6 +432,90 @@
         <code>G&nbsp;&lt;&nbsp;20.5</code> (grey = no quasars).</figcaption>
       </figure>
     </div>
+  </section>
+
+  <section id="v1-v2-comparison">
+    <h2><a href="#v1-v2-comparison">Quaia 2.0.0 vs Quaia v1</a></h2>
+    <p>
+      A direct comparison of Quaia 2.0.0 (DR4) against the original Quaia v1
+      (DR3) at the same magnitude cuts (<code>G&nbsp;&lt;&nbsp;20.0</code> and
+      <code>G&nbsp;&lt;&nbsp;20.5</code>). Because Gaia <code>source_id</code> is
+      not stable across releases, the source-level overlap is computed from the
+      <code>gaiadr4.dr3_neighbourhood</code> cross-match (probable matches), as
+      in the candidate comparison above. Code:
+      <code>code/make_v1_v2_comparison.py</code>.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Magnitude cut</th><th>Quaia v1 (DR3)</th><th>Quaia 2.0.0 (DR4)</th><th>Overlap</th><th>v1 only</th><th>v2 only</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>G &lt; 20.0</code></td><td>755,850</td><td>791,303</td><td>708,230</td><td>47,620</td><td>83,073</td></tr>
+        <tr><td><code>G &lt; 20.5</code></td><td>1,295,502</td><td>1,412,803</td><td>1,229,457</td><td>66,045</td><td>183,346</td></tr>
+      </tbody>
+    </table>
+    <p>
+      At both cuts, Quaia 2.0.0 is slightly larger than v1 (&asymp;5&ndash;9%
+      more sources), and &asymp;94&ndash;95% of the v1 sources are recovered in
+      the DR4 catalog. The v2-only population is larger than the v1-only
+      population, consistent with DR4's additional candidates.
+    </p>
+
+    <h3>Redshift distributions</h3>
+    <p>
+      Normalized step histograms of <code>redshift_quaia</code> for the two
+      catalogs, at each magnitude cut.
+    </p>
+    <div class="gallery two">
+      <figure>
+        <img src="plots/v1v2_redshift_dist_G20.0.png" alt="Quaia 2.0.0 vs Quaia v1 redshift distribution, G<20.0">
+        <figcaption>Redshift distribution, <code>G&nbsp;&lt;&nbsp;20.0</code>.
+        Quaia 2.0.0 (black) vs Quaia v1 (green), step histogram.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/v1v2_redshift_dist_G20.5.png" alt="Quaia 2.0.0 vs Quaia v1 redshift distribution, G<20.5">
+        <figcaption>Redshift distribution, <code>G&nbsp;&lt;&nbsp;20.5</code>.
+        Quaia 2.0.0 (black) vs Quaia v1 (green), step histogram.</figcaption>
+      </figure>
+    </div>
+    <p>
+      The two distributions are broadly similar; Quaia 2.0.0 has a slightly
+      stronger low-redshift (<code>z &lsim; 1</code>) population, consistent with
+      the larger v2-only sample.
+    </p>
+
+    <h3>Outlier fraction of <code>redshift_quaia</code></h3>
+    <p>
+      The outlier fraction of <code>redshift_quaia</code> against SDSS DR16Q
+      spectroscopic redshifts, <code>|z&minus;z<sub>SDSS</sub>|/(1+z<sub>SDSS</sub>) &gt;
+      dz<sub>thresh</sub></code>, at fixed thresholds and as a function of the
+      cumulative G-magnitude limit. Quaia 2.0.0 (black) roughly halves the
+      outlier rate relative to Quaia v1 (green) at every threshold and cut.
+    </p>
+    <div class="gallery two">
+      <figure>
+        <img src="plots/v1v2_outlier_fraction_G20.0.png" alt="Quaia 2.0.0 vs Quaia v1 redshift outlier fraction, G<20.0">
+        <figcaption>Outlier fraction vs cumulative G limit,
+        <code>G&nbsp;&lt;&nbsp;20.0</code>. Solid/dashed/dotted =
+        <code>dz<sub>thresh</sub>=0.01/0.1/0.2</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/v1v2_outlier_fraction_G20.5.png" alt="Quaia 2.0.0 vs Quaia v1 redshift outlier fraction, G<20.5">
+        <figcaption>Outlier fraction vs cumulative G limit,
+        <code>G&nbsp;&lt;&nbsp;20.5</code>.</figcaption>
+      </figure>
+    </div>
+    <table>
+      <thead>
+        <tr><th rowspan="2">dz<sub>thresh</sub></th><th colspan="2">G &lt; 20.0</th><th colspan="2">G &lt; 20.5</th></tr>
+        <tr><th>Quaia v1</th><th>Quaia 2.0.0</th><th>Quaia v1</th><th>Quaia 2.0.0</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.01</td><td>24.1%</td><td>12.8%</td><td>37.1%</td><td>18.8%</td></tr>
+        <tr><td>0.1</td><td>9.6%</td><td>3.3%</td><td>16.4%</td><td>5.4%</td></tr>
+        <tr><td>0.2</td><td>5.7%</td><td>1.7%</td><td>8.7%</td><td>2.8%</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <footer>
