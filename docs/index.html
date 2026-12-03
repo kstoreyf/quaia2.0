@@ -82,6 +82,7 @@
       <li><a href="#decontamination">Decontamination</a></li>
       <li><a href="#redshift-estimation">Redshift estimation</a></li>
       <li><a href="#comparison-plots">Quaia 2.0.0 sample</a></li>
+      <li><a href="#selection-function">Selection function</a></li>
       <li><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></li>
       <li><a href="#desi-crossmatch">DESI DR1 cross-match</a></li>
       <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
@@ -369,6 +370,36 @@
     </p>
   </section>
   -->
+
+  <section id="selection-function">
+    <h2><a href="#selection-function">Selection function</a></h2>
+    <p>
+      The selection function (survey completeness) is fit as a Gaussian-process
+      regression of the pixel quasar counts against a set of sky template maps
+      &mdash; dust (<code>E(B&minus;V)</code>), Gaia star density, the
+      Gaiaunlimited <code>m10</code> map, Magellanic-cloud templates
+      (<code>mcs</code>, <code>mcsunwise</code>), and unWISE density/scan maps
+      &mdash; using the sparse (inducing-point) GP fitter
+      (<code>FitterGPyTorchSGPR</code>) at <code>NSIDE&nbsp;=&nbsp;64</code>, in
+      <code>code/selection_function_map.py</code> (adapted from Quaia v1). The
+      default fit additionally includes three zodiacal-light templates (1.25,
+      3.4, and 4.6&nbsp;&mu;m); a <code>_nozodi</code> variant drops them.
+    </p>
+    <p>
+      The figure below shows the resulting selection function for both magnitude
+      cuts (<code>G&nbsp;&lt;&nbsp;20.0</code> top, <code>G&nbsp;&lt;&nbsp;20.5</code>
+      bottom) and both fits (zodi left, no-zodi right). The zodiacal-light terms
+      have a negligible effect on the v2 fit (&asymp;0.7% rms over nonzero
+      pixels), much smaller than in v1.
+    </p>
+    <figure>
+      <img src="plots/selection_function_grid.png" alt="2x2 grid of selection-function maps for G<20.0 and G<20.5, with and without zodiacal-light templates">
+      <figcaption>Selection-function maps (HEALPix nside=64, Galactic coordinates)
+      for <code>G&nbsp;&lt;&nbsp;20.0</code> (top) and
+      <code>G&nbsp;&lt;&nbsp;20.5</code> (bottom), with zodiacal-light templates
+      (left) and without (right).</figcaption>
+    </figure>
+  </section>
 
   <section id="sdss-crossmatch">
     <h2><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></h2>
