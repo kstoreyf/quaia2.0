@@ -1,0 +1,102 @@
+"""Redshift checks on the held-out SDSS test set.
+
+For the 15% held-out SDSS quasars (never used in training), compare the
+redshift distribution of every estimate we have for Quaia 2.0.0 against the
+spectroscopic truth:
+
+  - z_sdss              (truth)
+  - redshift_qsoc       (Gaia DR4)
+  - redshift_quaia      (final catalog; = smoothed kNN, no feature scaling)
+  - redshift_spz_raw    (raw kNN, no feature scaling)
+  - redshift_spz scaled (smoothed kNN with actual feature scaling, 'stdactual')
+
+Colors match docs/PLOTTING.md + the comparison plot (SDSS=blue, Gaia=black).
+"""
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from astropy.table import Table
+
+DATA = "/scratch/users/kstoreyf/quaia2.0/data"
+PLOTS = "/home/users/kstoreyf/quaia2.0/docs/plots"
+
+TRUTH = "cornflowerblue"   # SDSS spec-z (z_sdss)
+QSOC = "#808080"           # Gaia redshift_qsoc
+QUAIA = "#000000"          # redshift_quaia (final, no scaling)
+KNN = "#9467bd"            # redshift_spz_raw (raw kNN, no scaling)
+SCALED = "#e377c2"         # redshift_spz (actual scaling)
+
+
+def load_labeled(tag):
+    fn = f"{DATA}/redshift_estimates/redshifts_spz_labeled_dr4_kNN_K27_{tag}.fits"
+    return Table.read(fn, memmap=True)
+
+
+def main():
+    std = load_labeled("std")          # no feature scaling (production)
+    stdact = load_labeled("stdactual")  # actual feature scaling
+
+    # production (no-scaling) columns
+    source_id = np.asarray(std["source_id"], dtype=np.int64)
+    rand_ints = np.asarray(std["rand_ints"], dtype=int)
+    z_sdss = np.asarray(std["z_sdss"], dtype=float)
+    z_qsoc = np.asarray(std["redshift_qsoc"], dtype=float)
+    z_quaia = np.asarray(std["redshift_spz"], dtype=float)
+    z_raw = np.asarray(std["redshift_spz_raw"], dtype=float)
+
+    # scaled redshift_spz, aligned by source_id (same order as std)
+    sid_s = np.asarray(stdact["source_id"], dtype=np.int64)
+    z_scaled = np.asarray(stdact["redshift_spz"], dtype=float)
+    order = {sid: i for i, sid in enumerate(sid_s)}
+    z_scaled = np.array([z_scaled[order[s]] for s in source_id], dtype=float)
+
+    # held-out test split (15%): rand_ints >= 0.85 * N
+    N = len(source_id)
+    i_test = rand_ints >= int(0.85 * N)
+
+    samples = [
+        ("SDSS $z_{spec}$ (truth)", z_sdss, TRUTH, 2.5),
+        ("Gaia $z_{qsoc}$", z_qsoc, QSOC, 1.5),
+        ("Quaia 2.0.0 $z$", z_quaia, QUAIA, 2.5),
+        ("kNN $z$ (raw)", z_raw, KNN, 1.5),
+        ("kNN $z$ (scaled)", z_scaled, SCALED, 1.5),
+    ]
+
+    # ---- metrics (outlier fraction + sigma_NMAD) vs truth ----
+    print(f"test-set N = {i_test.sum()}")
+    print(f"{'estimate':24s} {'outlier>0.1':>12s} {'outlier>0.2':>12s} {'sigmaNMAD':>10s}")
+    for label, z, color, lw in samples:
+        zc = z[i_test]
+        if label.endswith("(truth)"):
+            continue
+        dz = (zc - z_sdss[i_test]) / (1 + z_sdss[i_test])
+        dz = dz[np.isfinite(dz)]
+        o1 = np.mean(np.abs(dz) > 0.1)
+        o2 = np.mean(np.abs(dz) > 0.2)
+        nmad = 1.4826 * np.median(np.abs(dz - np.median(dz)))
+        print(f"{label:24s} {o1:12.4f} {o2:12.4f} {nmad:10.4f}")
+
+    # ---- distribution plot ----
+    bins = np.linspace(0, 6.5, 100)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    for label, z, color, lw in samples:
+        zc = z[i_test]
+        zc = zc[np.isfinite(zc)]
+        ax.hist(zc, bins=bins, histtype="step", color=color, lw=lw,
+                density=True, label=label)
+    ax.set_xlabel("redshift $z$")
+    ax.set_ylabel("normalized number (test set)")
+    ax.set_xlim(0, 6.2)
+    ax.set_title("Redshift checks — held-out SDSS test set (15%)")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(f"{PLOTS}/redshift_checks_testset.png", dpi=130)
+    plt.close(fig)
+
+    print(f"wrote {PLOTS}/redshift_checks_testset.png")
+
+
+if __name__ == "__main__":
+    main()

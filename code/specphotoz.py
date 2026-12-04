@@ -65,7 +65,7 @@ def main():
 
 
 def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model, 
-        redshift_estimator_name='kNN', K=27):
+        redshift_estimator_name='kNN', K=27, scale=False):
 
     rng = default_rng()
 
@@ -97,7 +97,7 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
                             #    'ANNmulticlass': RedshiftEstimatorANNmulticlass,
                             #    'SVM': RedshiftEstimatorSVM
                                }
-    redshift_estimator_kwargs_dict = {'kNN': {'K': K},
+    redshift_estimator_kwargs_dict = {'kNN': {'K': K, 'scale': scale},
                                       'hgboost': {},
                                       'gboost': {},
                                       'xgboost': {},
@@ -414,9 +414,10 @@ class RedshiftEstimator():
 class RedshiftEstimatorkNN(RedshiftEstimator):
 
     
-    def __init__(self, *args, K=11, **kwargs):
+    def __init__(self, *args, K=11, scale=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.K = K
+        self.scale = scale
         self.scale_x()
 
 
@@ -424,7 +425,10 @@ class RedshiftEstimatorkNN(RedshiftEstimator):
         # mean and stdev
         #self.scaler_x = StandardScaler() # TODO revisit !! 
         #does nothing while keeping notation consistent
-        self.scaler_x = StandardScaler(with_mean=False, with_std=False) 
+        if self.scale:
+            self.scaler_x = StandardScaler()  # actual standardization (mean=0, std=1)
+        else:
+            self.scaler_x = StandardScaler(with_mean=False, with_std=False)  # no-op (legacy)
         # scales all besides 1st column, QSOC
         #N_feat = self.X_train.shape[1]
         #self.scaler_x = ColumnTransformer([("standard", StandardScaler(), np.arange(1,N_feat))], remainder='passthrough')
