@@ -27,16 +27,31 @@ QSOC = "#808080"           # Gaia redshift_qsoc
 QUAIA = "#000000"          # redshift_quaia (final, no scaling)
 KNN = "#9467bd"            # redshift_spz_raw (raw kNN, no scaling)
 SCALED = "#e377c2"         # redshift_spz (actual scaling)
+HGB = "#17becf"            # HGBoost
+RESID = "#d62728"          # kNN residual prediction
+ROBUST = "#bcbd22"         # kNN robust color-only scaling
+NOWISE = "#8c564b"         # kNN with WISE colors dropped
 
 
-def load_labeled(tag):
-    fn = f"{DATA}/redshift_estimates/redshifts_spz_labeled_dr4_kNN_K27_{tag}.fits"
+def load_labeled(suffix):
+    fn = f"{DATA}/redshift_estimates/redshifts_spz_labeled_dr4{suffix}.fits"
     return Table.read(fn, memmap=True)
 
 
+def align_z(tab, source_id, col="redshift_spz"):
+    sid = np.asarray(tab["source_id"], dtype=np.int64)
+    z = np.asarray(tab[col], dtype=float)
+    order = {s: i for i, s in enumerate(sid)}
+    return np.array([z[order[s]] for s in source_id], dtype=float)
+
+
 def main():
-    std = load_labeled("std")          # no feature scaling (production)
-    stdact = load_labeled("stdactual")  # actual feature scaling
+    std = load_labeled("_kNN_K27_std")              # no feature scaling (production)
+    stdact = load_labeled("_kNN_K27_stdactual")     # full feature scaling
+    hgb = load_labeled("_hgboost")                  # gradient boosting
+    resid = load_labeled("_kNN_K27_resid")          # residual prediction
+    robust = load_labeled("_kNN_K27_robustcolors")  # robust color-only scaling
+    nowise = load_labeled("_kNN_K27_nowise")        # WISE colors dropped
 
     # production (no-scaling) columns
     source_id = np.asarray(std["source_id"], dtype=np.int64)
@@ -46,11 +61,11 @@ def main():
     z_quaia = np.asarray(std["redshift_spz"], dtype=float)
     z_raw = np.asarray(std["redshift_spz_raw"], dtype=float)
 
-    # scaled redshift_spz, aligned by source_id (same order as std)
-    sid_s = np.asarray(stdact["source_id"], dtype=np.int64)
-    z_scaled = np.asarray(stdact["redshift_spz"], dtype=float)
-    order = {sid: i for i, sid in enumerate(sid_s)}
-    z_scaled = np.array([z_scaled[order[s]] for s in source_id], dtype=float)
+    z_scaled = align_z(stdact, source_id)
+    z_hgb = align_z(hgb, source_id)
+    z_resid = align_z(resid, source_id)
+    z_robust = align_z(robust, source_id)
+    z_nowise = align_z(nowise, source_id)
 
     # held-out test split (15%): rand_ints >= 0.85 * N
     N = len(source_id)
@@ -61,6 +76,10 @@ def main():
         ("Gaia $z_{qsoc}$", z_qsoc, QSOC, 1.5),
         ("$z_{quaia}$ (unscaled)", z_quaia, QUAIA, 2.5),
         ("$z_{quaia}$ (scaled)", z_scaled, SCALED, 1.5),
+        ("HGBoost $z$", z_hgb, HGB, 1.5),
+        ("kNN $z$ (residual)", z_resid, RESID, 1.5),
+        ("kNN $z$ (robust colors)", z_robust, ROBUST, 1.5),
+        ("kNN $z$ (no WISE)", z_nowise, NOWISE, 1.5),
         ("kNN $z$ (raw)", z_raw, KNN, 1.5),
     ]
 

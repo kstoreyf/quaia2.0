@@ -11,7 +11,7 @@ import sklearn
 from dustmaps.sfd import SFDQuery
 from sklearn.neighbors import KDTree
 
-from sklearn.preprocessing import StandardScaler, MinMaxScaler, QuantileTransformer
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, QuantileTransformer, RobustScaler
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingRegressor, GradientBoostingRegressor
 #import xgboost as xgb
@@ -65,7 +65,8 @@ def main():
 
 
 def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model, 
-        redshift_estimator_name='kNN', K=27, scale=False):
+        redshift_estimator_name='kNN', K=27, scale='none', predict_residual=False,
+        drop_wise=False):
 
     rng = default_rng()
 
@@ -76,7 +77,6 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
     overwrite_model = True
     overwrite_table = True
     save_tables = True
-    predict_residual = False
 
     # include prev?
     #fn_prev_estimate = f'../data/redshift_estimates/redshifts_spz_labeled_hgboost_scale_wphot.fits'
@@ -116,6 +116,8 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
     # Construct full feature matrix
     print("Constructing feature matrix")
     feature_keys = ['redshift_qsoc', 'ebv', 'g_rp', 'bp_g', 'bp_rp', 'g_w1', 'w1_w2', 'phot_g_mean_mag']
+    if drop_wise:
+        feature_keys = [k for k in feature_keys if k not in ('g_w1', 'w1_w2')]
     # feature_keys = ['redshift_qsoc', 'ebv', 'g_rp', 'bp_g', 'bp_rp', 'g_w1', 'w1_w2', 'phot_g_mean_mag',
     #                 'phot_bp_mean_mag', 'phot_rp_mean_mag', 'mag_w1_vg', 'mag_w2_vg'
     #                 ]
@@ -137,6 +139,11 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
             print(f"Adding SPZ from prev estimate to features {prev_tag}")
             feature_keys.append(spz_prev_name)
     print('feature keys:', feature_keys)
+
+    color_cols = [i for i, k in enumerate(feature_keys)
+                  if k in ('g_rp', 'bp_g', 'bp_rp', 'g_w1', 'w1_w2')]
+    if redshift_estimator_name == 'kNN':
+        redshift_estimator_kwargs['color_cols'] = color_cols
 
     X_labeled = construct_X(tab_labeled, feature_keys)
     Y_labeled = tab_labeled['z_sdss']
@@ -414,26 +421,31 @@ class RedshiftEstimator():
 class RedshiftEstimatorkNN(RedshiftEstimator):
 
     
-    def __init__(self, *args, K=11, scale=False, **kwargs):
+    def __init__(self, *args, K=11, scale='none', color_cols=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.K = K
         self.scale = scale
+        self.color_cols = color_cols if color_cols is not None else []
         self.scale_x()
 
 
     def scale_x(self):
-        # mean and stdev
-        #self.scaler_x = StandardScaler() # TODO revisit !! 
-        #does nothing while keeping notation consistent
-        if self.scale:
-            self.scaler_x = StandardScaler()  # actual standardization (mean=0, std=1)
+        # 'none': no scaling (features used raw); 'full': StandardScaler on all;
+        # 'robust_colors': RobustScaler on only the color columns, rest raw.
+        if self.scale == 'full':
+            self.scaler_x = StandardScaler()
+            self.scaler_x.fit(self.X_train)
+            self.X_train_scaled = self.scaler_x.transform(self.X_train)
+        elif self.scale == 'robust_colors':
+            self.scaler_x = RobustScaler()
+            self.scaler_x.fit(self.X_train[:, self.color_cols])
+            X = self.X_train.copy()
+            X[:, self.color_cols] = self.scaler_x.transform(self.X_train[:, self.color_cols])
+            self.X_train_scaled = X
         else:
-            self.scaler_x = StandardScaler(with_mean=False, with_std=False)  # no-op (legacy)
-        # scales all besides 1st column, QSOC
-        #N_feat = self.X_train.shape[1]
-        #self.scaler_x = ColumnTransformer([("standard", StandardScaler(), np.arange(1,N_feat))], remainder='passthrough')
-        self.scaler_x.fit(self.X_train)
-        self.X_train_scaled = self.scaler_x.transform(self.X_train)
+            self.scaler_x = StandardScaler(with_mean=False, with_std=False)  # no-op
+            self.scaler_x.fit(self.X_train)
+            self.X_train_scaled = self.scaler_x.transform(self.X_train)
 
 
     def train(self):
@@ -452,7 +464,11 @@ class RedshiftEstimatorkNN(RedshiftEstimator):
 
 
     def predict(self, X_input):
-        X_input_scaled = self.scaler_x.transform(X_input)
+        if self.scale == 'robust_colors':
+            X_input_scaled = X_input.copy()
+            X_input_scaled[:, self.color_cols] = self.scaler_x.transform(X_input[:, self.color_cols])
+        else:
+            X_input_scaled = self.scaler_x.transform(X_input)
 
         print("Getting median Z of nearest neighbors")
         print("K =", self.K)

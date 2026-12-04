@@ -7,24 +7,32 @@ sys.path.insert(0, _CODE_DIR)
 """
 run_specphotoz_dr4.py
 
-Run the spec-photoz (kNN K=27) redshift estimator on the DR4 clean catalog,
-trained on the DR4 SDSS spectroscopic labels. Mirrors specphotoz.main() with
-DR4 paths.
+Run the spec-photoz redshift estimator on the DR4 clean catalog, trained on the
+DR4 SDSS spectroscopic labels. `--variant` toggles estimator / scaling / residual
+/ feature selection (see VARIANTS below).
 """
 
+K = 27
 
-def main(scale=False):
+VARIANTS = {
+    'base':         dict(estimator='kNN',     scale='none',          resid=False, drop_wise=False, tag='_kNN_K27_std'),
+    'full':         dict(estimator='kNN',     scale='full',          resid=False, drop_wise=False, tag='_kNN_K27_stdactual'),
+    'hgboost':      dict(estimator='hgboost', scale='none',          resid=False, drop_wise=False, tag='_hgboost'),
+    'resid':        dict(estimator='kNN',     scale='none',          resid=True,  drop_wise=False, tag='_kNN_K27_resid'),
+    'robustcolors': dict(estimator='kNN',     scale='robust_colors', resid=False, drop_wise=False, tag='_kNN_K27_robustcolors'),
+    'nowise':       dict(estimator='kNN',     scale='none',          resid=False, drop_wise=True,  tag='_kNN_K27_nowise'),
+}
+
+
+def main(variant='base'):
     os.chdir(_CODE_DIR)
     from dustmaps.config import config
     config['data_dir'] = '/scratch/users/kstoreyf/quaia2.0/data/dustmaps'
 
     import specphotoz
 
-    K = 27
-    if scale:
-        save_tag_model = f'_kNN_K{K}_stdactual'
-    else:
-        save_tag_model = f'_kNN_K{K}_std'
+    v = VARIANTS[variant]
+    save_tag_model = v['tag']
 
     fn_gaia = '../data/gaia_candidates_clean_dr4.fits'
     fn_labeled = '../data/quasars_sdss_clean_dr4.fits'
@@ -36,7 +44,9 @@ def main(scale=False):
     fn_spz_labeled = f'../data/redshift_estimates/redshifts_spz_labeled_dr4{save_tag_model}.fits'
     fn_model = f'../data/redshift_models/model_spz_dr4{save_tag_model}.fits'
 
-    specphotoz.run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model, K=K, scale=scale)
+    specphotoz.run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
+                   redshift_estimator_name=v['estimator'], K=K, scale=v['scale'],
+                   predict_residual=v['resid'], drop_wise=v['drop_wise'])
     specphotoz.combine_with_gaia_redshifts(fn_spz_labeled)
     specphotoz.combine_with_gaia_redshifts(fn_spz)
     print('done')
@@ -45,7 +55,7 @@ def main(scale=False):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--scale', action='store_true',
-                        help='Use actual feature standardization (tag: stdactual)')
+    parser.add_argument('--variant', default='base', choices=sorted(VARIANTS),
+                        help='which spec-photoz variant to run')
     args = parser.parse_args()
-    main(scale=args.scale)
+    main(variant=args.variant)

@@ -337,9 +337,8 @@
     <figure>
       <img src="plots/redshift_checks_testset.png" alt="Redshift distribution of every estimate on the held-out SDSS test set">
       <figcaption>Redshift distribution (normalized step histogram) on the held-out
-      SDSS test set: <code>z_sdss</code> (truth, blue), Gaia
-      <code>redshift_qsoc</code> (grey), <code>redshift_quaia</code> with unscaled
-      (black) and scaled (pink) kNN, and the raw kNN (purple).</figcaption>
+      SDSS test set for every redshift estimate (truth and Gaia in blue/grey, the
+      spec-photoz variants in the remaining colors; see the table below).</figcaption>
     </figure>
     <table>
       <thead>
@@ -349,16 +348,23 @@
         <tr><td>Gaia <code>redshift_qsoc</code></td><td>20.2%</td><td>9.2%</td><td>7.3%</td><td>0.0061</td></tr>
         <tr><td><code>redshift_quaia</code> (unscaled)</td><td>20.8%</td><td>6.1%</td><td>3.2%</td><td>0.0062</td></tr>
         <tr><td><code>redshift_quaia</code> (scaled)</td><td>29.1%</td><td>8.7%</td><td>3.2%</td><td>0.0072</td></tr>
+        <tr><td>HGBoost</td><td>23.1%</td><td>7.9%</td><td>3.3%</td><td>0.0064</td></tr>
+        <tr><td>kNN (residual)</td><td>19.7%</td><td>6.1%</td><td>3.4%</td><td>0.0061</td></tr>
+        <tr><td>kNN (robust colors)</td><td>26.4%</td><td>7.7%</td><td>3.1%</td><td>0.0069</td></tr>
+        <tr><td>kNN (no WISE)</td><td>20.7%</td><td>8.7%</td><td>6.0%</td><td>0.0061</td></tr>
         <tr><td>raw kNN (no scaling)</td><td>44.2%</td><td>5.9%</td><td>3.0%</td><td>0.0126</td></tr>
       </tbody>
     </table>
     <p>
-      Feature scaling (<code>stdactual</code>) does not help: it raises the
-      outlier rate at every threshold (29.1% vs 20.8% at &gt;0.01). The
-      <code>combine_with_gaia_redshifts</code> smoothing step sharply reduces the
-      small-deviation tail (44.2% &rarr; 20.8% at &gt;0.01) and halves the scatter
-      (<code>&sigma;<sub>NMAD</sub></code> 0.0062 vs 0.0126), at the cost of a
-      slightly larger catastrophic-outlier tail (&gt;0.1: 6.1% vs 5.9%).
+      Residual prediction is the best overall: the lowest small-deviation tail
+      (19.7% at &gt;0.01) and the lowest scatter (<code>&sigma;<sub>NMAD</sub></code>
+      0.0061), with the same catastrophic-outlier rate as the unscaled kNN.
+      HGBoost and robust color-only scaling are slightly worse than the unscaled
+      kNN, and dropping the WISE colors sharply raises the catastrophic-outlier
+      rate (&gt;0.2: 6.0% vs 3.2%) &mdash; so the WISE colors carry real redshift
+      signal. The smoothing step (<code>combine_with_gaia_redshifts</code>) reduces
+      the small-deviation tail (44.2% &rarr; 20.8% at &gt;0.01) and halves the
+      scatter relative to the raw kNN.
     </p>
   </section>
 
