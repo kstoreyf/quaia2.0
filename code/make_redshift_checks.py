@@ -59,24 +59,25 @@ def main():
     samples = [
         ("SDSS $z_{spec}$ (truth)", z_sdss, TRUTH, 2.5),
         ("Gaia $z_{qsoc}$", z_qsoc, QSOC, 1.5),
-        ("Quaia 2.0.0 $z$", z_quaia, QUAIA, 2.5),
+        ("$z_{quaia}$ (unscaled)", z_quaia, QUAIA, 2.5),
+        ("$z_{quaia}$ (scaled)", z_scaled, SCALED, 1.5),
         ("kNN $z$ (raw)", z_raw, KNN, 1.5),
-        ("kNN $z$ (scaled)", z_scaled, SCALED, 1.5),
     ]
 
     # ---- metrics (outlier fraction + sigma_NMAD) vs truth ----
     print(f"test-set N = {i_test.sum()}")
-    print(f"{'estimate':24s} {'outlier>0.1':>12s} {'outlier>0.2':>12s} {'sigmaNMAD':>10s}")
+    print(f"{'estimate':24s} {'outlier>0.01':>13s} {'outlier>0.1':>12s} {'outlier>0.2':>12s} {'sigmaNMAD':>10s}")
     for label, z, color, lw in samples:
         zc = z[i_test]
         if label.endswith("(truth)"):
             continue
         dz = (zc - z_sdss[i_test]) / (1 + z_sdss[i_test])
         dz = dz[np.isfinite(dz)]
+        o001 = np.mean(np.abs(dz) > 0.01)
         o1 = np.mean(np.abs(dz) > 0.1)
         o2 = np.mean(np.abs(dz) > 0.2)
         nmad = 1.4826 * np.median(np.abs(dz - np.median(dz)))
-        print(f"{label:24s} {o1:12.4f} {o2:12.4f} {nmad:10.4f}")
+        print(f"{label:24s} {o001:13.4f} {o1:12.4f} {o2:12.4f} {nmad:10.4f}")
 
     # ---- distribution plot ----
     bins = np.linspace(0, 6.5, 100)
@@ -89,7 +90,7 @@ def main():
     ax.set_xlabel("redshift $z$")
     ax.set_ylabel("normalized number (test set)")
     ax.set_xlim(0, 6.2)
-    ax.set_title("Redshift checks — held-out SDSS test set (15%)")
+    ax.set_title("Quaia 2.0.0 — held-out SDSS test set (15%)")
     ax.legend(frameon=False)
     fig.tight_layout()
     fig.savefig(f"{PLOTS}/redshift_checks_testset.png", dpi=130)

@@ -330,7 +330,7 @@
       spectroscopic redshifts (<code>z_sdss</code>, the 15% test split that was
       never used in training). The figure shows the redshift distribution of
       each estimate on the test set; the table reports the outlier fraction
-      (<code>|&Delta;z|/(1+z) &gt; 0.1, 0.2</code>) and normalized scatter
+      (<code>|&Delta;z|/(1+z) &gt; 0.01, 0.1, 0.2</code>) and normalized scatter
       (<code>&sigma;<sub>NMAD</sub></code>) against <code>z_sdss</code>. Code:
       <code>code/make_redshift_checks.py</code>.
     </p>
@@ -338,26 +338,27 @@
       <img src="plots/redshift_checks_testset.png" alt="Redshift distribution of every estimate on the held-out SDSS test set">
       <figcaption>Redshift distribution (normalized step histogram) on the held-out
       SDSS test set: <code>z_sdss</code> (truth, blue), Gaia
-      <code>redshift_qsoc</code> (grey), the final <code>redshift_quaia</code>
-      (black), the raw kNN (purple), and the feature-scaled kNN (pink).</figcaption>
+      <code>redshift_qsoc</code> (grey), <code>redshift_quaia</code> with unscaled
+      (black) and scaled (pink) kNN, and the raw kNN (purple).</figcaption>
     </figure>
     <table>
       <thead>
-        <tr><th>estimate</th><th>outlier &gt;0.1</th><th>outlier &gt;0.2</th><th>&sigma;<sub>NMAD</sub></th></tr>
+        <tr><th>estimate</th><th>outlier &gt;0.01</th><th>outlier &gt;0.1</th><th>outlier &gt;0.2</th><th>&sigma;<sub>NMAD</sub></th></tr>
       </thead>
       <tbody>
-        <tr><td>Gaia <code>redshift_qsoc</code></td><td>9.2%</td><td>7.3%</td><td>0.0061</td></tr>
-        <tr><td><code>redshift_quaia</code> (final)</td><td>6.1%</td><td>3.2%</td><td>0.0062</td></tr>
-        <tr><td>raw kNN (no scaling)</td><td>5.9%</td><td>3.0%</td><td>0.0126</td></tr>
-        <tr><td>kNN (feature-scaled)</td><td>8.7%</td><td>3.2%</td><td>0.0072</td></tr>
+        <tr><td>Gaia <code>redshift_qsoc</code></td><td>20.2%</td><td>9.2%</td><td>7.3%</td><td>0.0061</td></tr>
+        <tr><td><code>redshift_quaia</code> (unscaled)</td><td>20.8%</td><td>6.1%</td><td>3.2%</td><td>0.0062</td></tr>
+        <tr><td><code>redshift_quaia</code> (scaled)</td><td>29.1%</td><td>8.7%</td><td>3.2%</td><td>0.0072</td></tr>
+        <tr><td>raw kNN (no scaling)</td><td>44.2%</td><td>5.9%</td><td>3.0%</td><td>0.0126</td></tr>
       </tbody>
     </table>
     <p>
       Feature scaling (<code>stdactual</code>) does not help: it raises the
-      outlier rate (8.7% vs 6.1%) without reducing the scatter. The
-      <code>combine_with_gaia_redshifts</code> smoothing step roughly halves the
-      scatter (<code>&sigma;<sub>NMAD</sub></code> 0.0062 vs 0.0126) at the cost
-      of a slightly larger outlier tail.
+      outlier rate at every threshold (29.1% vs 20.8% at &gt;0.01). The
+      <code>combine_with_gaia_redshifts</code> smoothing step sharply reduces the
+      small-deviation tail (44.2% &rarr; 20.8% at &gt;0.01) and halves the scatter
+      (<code>&sigma;<sub>NMAD</sub></code> 0.0062 vs 0.0126), at the cost of a
+      slightly larger catastrophic-outlier tail (&gt;0.1: 6.1% vs 5.9%).
     </p>
   </section>
 
