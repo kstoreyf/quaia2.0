@@ -31,6 +31,7 @@ SDSS = "cornflowerblue"
 DESI = "#cc5500"         # burnt orange
 KNN = "#9467bd"          # raw kNN spec-photoz -> purple
 STDACT = "#e377c2"       # kNN with actual feature scaling -> pink
+DESI_TRAIN = "#17becf"   # redshift_quaia trained on DESI spec-zs -> cyan
 
 G_HI = 20.5
 
@@ -77,10 +78,15 @@ def main():
     z_stdact = np.asarray(stdact["redshift_spz"], dtype=float)
     g_stdact = np.asarray(stdact["phot_g_mean_mag"], dtype=float)
 
+    desi_tr = Table.read(f"{DATA}/redshift_estimates/redshifts_spz_dr4_kNN_K27_desi.fits", memmap=True)
+    z_desi_tr = np.asarray(desi_tr["redshift_spz"], dtype=float)
+    g_desi_tr = np.asarray(desi_tr["phot_g_mean_mag"], dtype=float)
+
     samples_z = [
         ("Quaia 2.0.0 sample $z$", z_quaia, g_quaia, QUAIA, 2.5),
         ("Quaia 2.0.0 kNN $z$ (raw)", z_knn, g_knn, KNN, 1.5),
         ("Quaia 2.0.0 $z$ (scaled)", z_stdact, g_stdact, STDACT, 1.5),
+        ("Quaia 2.0.0 $z$ (DESI-trained)", z_desi_tr, g_desi_tr, DESI_TRAIN, 1.5),
         ("DR4 $z_{qsoc}$", z_dr4, g_dr4, DR4, 1.5),
         ("DR3 $z_{qsoc}$", z_dr3, g_dr3, DR3, 1.5),
         ("SDSS $z_{spec}$", z_sdss, g_sdss, SDSS, 1.5),

@@ -337,8 +337,9 @@
     <figure>
       <img src="plots/redshift_checks_testset.png" alt="Redshift distribution of every estimate on the held-out SDSS test set">
       <figcaption>Redshift distribution (normalized step histogram) on the held-out
-      SDSS test set for every redshift estimate (truth and Gaia in blue/grey, the
-      spec-photoz variants in the remaining colors; see the table below).</figcaption>
+      SDSS test set: <code>z_sdss</code> (truth, blue), Gaia <code>redshift_qsoc</code>
+      (grey), the <code>redshift_quaia</code> variants (post-combine), and the raw
+      kNN (pre-combine); see the table below for the full mapping.</figcaption>
     </figure>
     <table>
       <thead>
@@ -346,33 +347,27 @@
       </thead>
       <tbody>
         <tr><td>Gaia <code>redshift_qsoc</code></td><td>20.2%</td><td>9.2%</td><td>7.3%</td><td>0.0061</td></tr>
-        <tr><td><code>redshift_quaia</code> (unscaled)</td><td>20.8%</td><td>6.1%</td><td>3.2%</td><td>0.0062</td></tr>
+        <tr><td><code>redshift_quaia</code> (SDSS-trained)</td><td>20.8%</td><td>6.1%</td><td>3.2%</td><td>0.0062</td></tr>
         <tr><td><code>redshift_quaia</code> (scaled)</td><td>29.1%</td><td>8.7%</td><td>3.2%</td><td>0.0072</td></tr>
-        <tr><td>HGBoost</td><td>23.1%</td><td>7.9%</td><td>3.3%</td><td>0.0064</td></tr>
-        <tr><td>kNN (residual)</td><td>19.7%</td><td>6.1%</td><td>3.4%</td><td>0.0061</td></tr>
-        <tr><td>kNN (robust colors)</td><td>26.4%</td><td>7.7%</td><td>3.1%</td><td>0.0069</td></tr>
-        <tr><td>kNN (no WISE)</td><td>20.7%</td><td>8.7%</td><td>6.0%</td><td>0.0061</td></tr>
-        <tr><td>kNN (DESI-trained)</td><td>20.6%</td><td>6.2%</td><td>3.2%</td><td>0.0062</td></tr>
-        <tr><td>raw kNN (no scaling)</td><td>44.2%</td><td>5.9%</td><td>3.0%</td><td>0.0126</td></tr>
+        <tr><td><code>redshift_quaia</code> (HGBoost)</td><td>23.1%</td><td>7.9%</td><td>3.3%</td><td>0.0064</td></tr>
+        <tr><td><code>redshift_quaia</code> (residual)</td><td>19.7%</td><td>6.1%</td><td>3.4%</td><td>0.0061</td></tr>
+        <tr><td><code>redshift_quaia</code> (robust colors)</td><td>26.4%</td><td>7.7%</td><td>3.1%</td><td>0.0069</td></tr>
+        <tr><td><code>redshift_quaia</code> (no WISE)</td><td>20.7%</td><td>8.7%</td><td>6.0%</td><td>0.0061</td></tr>
+        <tr><td><code>redshift_quaia</code> (DESI-trained)</td><td>20.6%</td><td>6.2%</td><td>3.2%</td><td>0.0062</td></tr>
+        <tr><td>kNN (SDSS)</td><td>44.2%</td><td>5.9%</td><td>3.0%</td><td>0.0126</td></tr>
+        <tr><td>kNN (DESI)</td><td>42.4%</td><td>6.0%</td><td>3.0%</td><td>0.0119</td></tr>
       </tbody>
     </table>
     <p>
-      Residual prediction is the best overall: the lowest small-deviation tail
-      (19.7% at &gt;0.01) and the lowest scatter (<code>&sigma;<sub>NMAD</sub></code>
-      0.0061), with the same catastrophic-outlier rate as the unscaled kNN.
-      HGBoost and robust color-only scaling are slightly worse than the unscaled
-      kNN, and dropping the WISE colors sharply raises the catastrophic-outlier
-      rate (&gt;0.2: 6.0% vs 3.2%) &mdash; so the WISE colors carry real redshift
-      signal. The smoothing step (<code>combine_with_gaia_redshifts</code>) reduces
-      the small-deviation tail (44.2% &rarr; 20.8% at &gt;0.01) and halves the
-      scatter relative to the raw kNN.
-    </p>
-    <p>
-      Training the kNN on DESI instead of SDSS spec-zs (358,836 vs 250,147
-      labels) gives essentially identical metrics on the SDSS test set (20.6% vs
-      20.8% at &gt;0.01), as expected &mdash; both are good spec-z sets with the
-      same features. The full-catalog comparison and the scatter below show where
-      the two training sets actually diverge.
+      The <code>combine_with_gaia_redshifts</code> step (blending the kNN toward
+      <code>redshift_qsoc</code>) sharply reduces the small-deviation tail (raw kNN
+      44% &rarr; 21% at &gt;0.01) and halves the scatter, so the final
+      <code>redshift_quaia</code> roughly halves the Gaia <code>redshift_qsoc</code>
+      catastrophic-outlier rate (&gt;0.1: 6% vs 9%; &gt;0.2: 3% vs 7%). Training
+      the kNN on DESI instead of SDSS spec-zs (358,836 vs 250,147 labels) gives
+      essentially identical metrics on the SDSS test set, as expected &mdash; both
+      are good spec-z sets with the same features. The full-catalog comparison and
+      the scatter below show where the two training sets actually diverge.
     </p>
     <figure>
       <img src="plots/redshift_checks_full_zdist.png" alt="Full-catalog redshift distribution: SDSS-trained vs DESI-trained">
@@ -384,6 +379,37 @@
       <figcaption>DESI-trained vs SDSS-trained <code>redshift_quaia</code> (2-D
       density, log scale) for the full clean sample; the dashed line is one-to-one.</figcaption>
     </figure>
+    <p>
+      Evaluated on its own held-out DESI test set (N = 53,826), the DESI-trained
+      <code>redshift_quaia</code> is essentially unbiased, with outlier rates very
+      close to the SDSS-trained model on the SDSS test set:
+    </p>
+    <table>
+      <thead>
+        <tr><th>estimate (test set)</th><th>outlier &gt;0.01</th><th>outlier &gt;0.1</th><th>outlier &gt;0.2</th><th>&sigma;<sub>NMAD</sub></th><th>bias</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>redshift_quaia</code> (DESI-trained) vs <code>z_desi</code></td><td>21.8%</td><td>6.5%</td><td>3.2%</td><td>0.0061</td><td>+0.0012</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Agreement between the SDSS- and DESI-trained <code>redshift_quaia</code>
+      (full catalog, G &lt; 20.5, N = 1,412,803):
+    </p>
+    <table>
+      <thead>
+        <tr><th>metric</th><th>value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>median |&Delta;z|/(1+z)</td><td>0.0000</td></tr>
+        <tr><td>mean |&Delta;z|/(1+z)</td><td>0.0064</td></tr>
+        <tr><td>bias (z<sub>DESI</sub> &minus; z<sub>SDSS</sub>)/(1+z)</td><td>&minus;0.0014</td></tr>
+        <tr><td>frac &gt;0.01</td><td>9.8%</td></tr>
+        <tr><td>frac &gt;0.05</td><td>3.7%</td></tr>
+        <tr><td>frac &gt;0.1</td><td>1.7%</td></tr>
+        <tr><td>frac &gt;0.2</td><td>0.5%</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="comparison-plots">
@@ -397,11 +423,23 @@
     <figure>
       <img src="plots/comparison_redshift_dist.png" alt="Redshift distribution across samples">
       <figcaption>Redshift distribution (normalized step histogram, G &lt; 20.5).
-      Quaia 2.0.0 sample <code>redshift_quaia</code> (black), DR4
+      Quaia 2.0.0 sample <code>redshift_quaia</code> (black), raw kNN (purple),
+      scaled kNN (pink), DESI-trained <code>redshift_quaia</code> (cyan), DR4
       <code>redshift_qsoc</code> (grey), DR3 <code>redshift_qsoc</code> (green),
       SDSS <code>z_sdss</code> (blue), and DESI <code>z_desi</code> (burnt
       orange). Diamonds mark each median.</figcaption>
     </figure>
+    <p>
+      The DESI-trained <code>redshift_quaia</code> (cyan) uses a different
+      training sample than the fiducial SDSS-trained one: the kNN is trained on
+      DESI DR1 spec-zs rather than SDSS DR16Q. Cross-match sizes (before the
+      WISE-based decontamination) are 1,772,694 DESI rows (685,668 unique Gaia
+      <code>source_id</code>s) vs 638,022 SDSS quasars, reducing to 358,836 and
+      250,147 training labels respectively. The DESI and SDSS spec-z samples have
+      different selection functions and redshift coverage, so their
+      <code>z_desi</code> and <code>z_sdss</code> distributions are not directly
+      comparable.
+    </p>
     <figure>
       <img src="plots/comparison_gmag_dist.png" alt="G-magnitude distribution across samples">
       <figcaption>G-magnitude distribution (log-scale step histogram) for the same

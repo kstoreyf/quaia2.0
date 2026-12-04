@@ -24,14 +24,15 @@ PLOTS = "/home/users/kstoreyf/quaia2.0/docs/plots"
 
 TRUTH = "cornflowerblue"   # SDSS spec-z (z_sdss)
 QSOC = "#808080"           # Gaia redshift_qsoc
-QUAIA = "#000000"          # redshift_quaia (final, no scaling)
-KNN = "#9467bd"            # redshift_spz_raw (raw kNN, no scaling)
-SCALED = "#e377c2"         # redshift_spz (actual scaling)
-HGB = "#17becf"            # HGBoost
-RESID = "#d62728"          # kNN residual prediction
-ROBUST = "#bcbd22"         # kNN robust color-only scaling
-NOWISE = "#8c564b"         # kNN with WISE colors dropped
-DESI = "#cc5500"           # kNN trained on DESI spec-zs (burnt orange)
+QUAIA = "#000000"          # redshift_quaia (SDSS-trained fiducial)
+DESI = "#cc5500"           # redshift_quaia (DESI-trained fiducial, burnt orange)
+SCALED = "#e377c2"         # redshift_quaia (full feature scaling)
+HGB = "#17becf"            # redshift_quaia (HGBoost)
+RESID = "#d62728"          # redshift_quaia (residual prediction)
+ROBUST = "#bcbd22"         # redshift_quaia (robust colors)
+NOWISE = "#8c564b"         # redshift_quaia (no WISE)
+KNN_SDSS = "#9467bd"       # raw kNN, SDSS-trained (pre-combine)
+KNN_DESI = "#e69f00"       # raw kNN, DESI-trained (pre-combine)
 
 
 def load_labeled(suffix):
@@ -47,14 +48,14 @@ def align_z(tab, source_id, col="redshift_spz"):
 
 
 def main():
-    std = load_labeled("_kNN_K27_std")              # no feature scaling (production)
+    std = load_labeled("_kNN_K27_std")              # SDSS-trained fiducial (production)
     stdact = load_labeled("_kNN_K27_stdactual")     # full feature scaling
     hgb = load_labeled("_hgboost")                  # gradient boosting
     resid = load_labeled("_kNN_K27_resid")          # residual prediction
     robust = load_labeled("_kNN_K27_robustcolors")  # robust color-only scaling
     nowise = load_labeled("_kNN_K27_nowise")        # WISE colors dropped
 
-    # production (no-scaling) columns
+    # production (SDSS-trained) columns
     source_id = np.asarray(std["source_id"], dtype=np.int64)
     rand_ints = np.asarray(std["rand_ints"], dtype=int)
     z_sdss = np.asarray(std["z_sdss"], dtype=float)
@@ -68,9 +69,10 @@ def main():
     z_robust = align_z(robust, source_id)
     z_nowise = align_z(nowise, source_id)
 
-    # DESI-trained prediction for the SDSS sample (via full-catalog output)
+    # DESI-trained predictions (post-combine + raw) for the SDSS sample
     desi_full = Table.read(f"{DATA}/redshift_estimates/redshifts_spz_dr4_kNN_K27_desi.fits", memmap=True)
-    z_desi_train = align_z(desi_full, source_id)
+    z_desi_train = align_z(desi_full, source_id, col="redshift_spz")
+    z_desi_raw = align_z(desi_full, source_id, col="redshift_spz_raw")
 
     # held-out test split (15%): rand_ints >= 0.85 * N
     N = len(source_id)
@@ -79,14 +81,15 @@ def main():
     samples = [
         ("SDSS $z_{spec}$ (truth)", z_sdss, TRUTH, 2.5),
         ("Gaia $z_{qsoc}$", z_qsoc, QSOC, 1.5),
-        ("$z_{quaia}$ (unscaled)", z_quaia, QUAIA, 2.5),
+        ("$z_{quaia}$ (SDSS-trained)", z_quaia, QUAIA, 2.5),
         ("$z_{quaia}$ (scaled)", z_scaled, SCALED, 1.5),
-        ("HGBoost $z$", z_hgb, HGB, 1.5),
-        ("kNN $z$ (residual)", z_resid, RESID, 1.5),
-        ("kNN $z$ (robust colors)", z_robust, ROBUST, 1.5),
-        ("kNN $z$ (no WISE)", z_nowise, NOWISE, 1.5),
-        ("kNN $z$ (DESI-trained)", z_desi_train, DESI, 1.5),
-        ("kNN $z$ (raw)", z_raw, KNN, 1.5),
+        ("$z_{quaia}$ (HGBoost)", z_hgb, HGB, 1.5),
+        ("$z_{quaia}$ (residual)", z_resid, RESID, 1.5),
+        ("$z_{quaia}$ (robust colors)", z_robust, ROBUST, 1.5),
+        ("$z_{quaia}$ (no WISE)", z_nowise, NOWISE, 1.5),
+        ("$z_{quaia}$ (DESI-trained)", z_desi_train, DESI, 1.5),
+        ("kNN $z$ (SDSS)", z_raw, KNN_SDSS, 1.5),
+        ("kNN $z$ (DESI)", z_desi_raw, KNN_DESI, 1.5),
     ]
 
     # ---- metrics (outlier fraction + sigma_NMAD) vs truth ----
