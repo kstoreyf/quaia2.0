@@ -9,11 +9,11 @@ PLOTS = os.path.join(ROOT, "plots")
 os.chdir(ROOT)
 
 _TAB_CSS = """
-:root { --fg:#1a1a1a; --muted:#555; --accent:#0b5fff; --rule:#e5e5e5; }
+:root { --fg:#1a1a1a; --muted:#555; --accent:#0b5fff; --rule:#e5e5e5; --bg:#ffffff; }
 * { box-sizing:border-box; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--fg); }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--fg); background:var(--bg); line-height:1.6; }
 .wrap { max-width:920px; margin:0 auto; padding:2rem 1.5rem 4rem; }
-header { border-bottom:1px solid var(--rule); margin-bottom:2rem; padding-bottom:1rem; }
+header { border-bottom:1px solid var(--rule); margin-bottom:2rem; padding-bottom:0.5rem; }
 header h1 { margin:0 0 0.25rem; font-size:1.75rem; }
 header p { margin:0; color:var(--muted); }
 .page-title { font-size:1.4rem; margin:0 0 0.25rem; border-bottom:none; padding-bottom:0; }

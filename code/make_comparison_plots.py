@@ -29,6 +29,7 @@ DR4 = "#808080"          # full DR4 candidates -> grey
 DR3 = "#2ca02c"          # DR3 candidates -> green
 SDSS = "cornflowerblue"
 DESI = "#cc5500"         # burnt orange
+KNN = "#9467bd"          # raw kNN spec-photoz -> purple
 
 G_HI = 20.5
 
@@ -67,8 +68,13 @@ def main():
                          return_index=True)
     z_desi, g_desi = z_desi[first], g_desi[first]
 
+    knn = Table.read(f"{DATA}/redshift_estimates/redshifts_spz_dr4_kNN_K27_std.fits", memmap=True)
+    z_knn = np.asarray(knn["redshift_spz_raw"], dtype=float)
+    g_knn = np.asarray(knn["phot_g_mean_mag"], dtype=float)
+
     samples_z = [
         ("Quaia 2.0.0 sample $z$", z_quaia, g_quaia, QUAIA, 2.5),
+        ("Quaia 2.0.0 kNN $z$ (raw)", z_knn, g_knn, KNN, 1.5),
         ("DR4 $z_{qsoc}$", z_dr4, g_dr4, DR4, 1.5),
         ("DR3 $z_{qsoc}$", z_dr3, g_dr3, DR3, 1.5),
         ("SDSS $z_{spec}$", z_sdss, g_sdss, SDSS, 1.5),
