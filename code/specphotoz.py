@@ -66,7 +66,7 @@ def main():
 
 def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model, 
         redshift_estimator_name='kNN', K=27, scale='none', predict_residual=False,
-        drop_wise=False):
+        drop_wise=False, zlabel='z_sdss'):
 
     rng = default_rng()
 
@@ -146,7 +146,7 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
         redshift_estimator_kwargs['color_cols'] = color_cols
 
     X_labeled = construct_X(tab_labeled, feature_keys)
-    Y_labeled = tab_labeled['z_sdss']
+    Y_labeled = tab_labeled[zlabel]
     Y_qsoc_labeled = tab_labeled['redshift_qsoc']
     N_labeled = X_labeled.shape[0]
 
@@ -243,7 +243,7 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
     # Save results
     if save_tables:
         print("Saving results on labeled data")
-        columns_to_keep = ['source_id', 'redshift_qsoc','z_sdss',
+        columns_to_keep = ['source_id', 'redshift_qsoc', zlabel,
                            'phot_g_mean_mag', 'rand_ints']
         tab_labeled.keep_columns(columns_to_keep)
 

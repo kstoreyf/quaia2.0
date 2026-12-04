@@ -352,6 +352,7 @@
         <tr><td>kNN (residual)</td><td>19.7%</td><td>6.1%</td><td>3.4%</td><td>0.0061</td></tr>
         <tr><td>kNN (robust colors)</td><td>26.4%</td><td>7.7%</td><td>3.1%</td><td>0.0069</td></tr>
         <tr><td>kNN (no WISE)</td><td>20.7%</td><td>8.7%</td><td>6.0%</td><td>0.0061</td></tr>
+        <tr><td>kNN (DESI-trained)</td><td>20.6%</td><td>6.2%</td><td>3.2%</td><td>0.0062</td></tr>
         <tr><td>raw kNN (no scaling)</td><td>44.2%</td><td>5.9%</td><td>3.0%</td><td>0.0126</td></tr>
       </tbody>
     </table>
@@ -366,6 +367,23 @@
       the small-deviation tail (44.2% &rarr; 20.8% at &gt;0.01) and halves the
       scatter relative to the raw kNN.
     </p>
+    <p>
+      Training the kNN on DESI instead of SDSS spec-zs (358,836 vs 250,147
+      labels) gives essentially identical metrics on the SDSS test set (20.6% vs
+      20.8% at &gt;0.01), as expected &mdash; both are good spec-z sets with the
+      same features. The full-catalog comparison and the scatter below show where
+      the two training sets actually diverge.
+    </p>
+    <figure>
+      <img src="plots/redshift_checks_full_zdist.png" alt="Full-catalog redshift distribution: SDSS-trained vs DESI-trained">
+      <figcaption>Full-catalog <code>redshift_quaia</code> distribution (G &lt; 20.5)
+      for the SDSS-trained (black) and DESI-trained (burnt orange) kNN.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/redshift_checks_scatter.png" alt="Scatter of DESI-trained vs SDSS-trained redshift_quaia">
+      <figcaption>DESI-trained vs SDSS-trained <code>redshift_quaia</code> (2-D
+      density, log scale) for the full clean sample; the dashed line is one-to-one.</figcaption>
+    </figure>
   </section>
 
   <section id="comparison-plots">

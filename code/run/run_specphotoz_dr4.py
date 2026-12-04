@@ -15,13 +15,21 @@ DR4 SDSS spectroscopic labels. `--variant` toggles estimator / scaling / residua
 K = 27
 
 VARIANTS = {
-    'base':         dict(estimator='kNN',     scale='none',          resid=False, drop_wise=False, tag='_kNN_K27_std'),
-    'full':         dict(estimator='kNN',     scale='full',          resid=False, drop_wise=False, tag='_kNN_K27_stdactual'),
-    'hgboost':      dict(estimator='hgboost', scale='none',          resid=False, drop_wise=False, tag='_hgboost'),
-    'resid':        dict(estimator='kNN',     scale='none',          resid=True,  drop_wise=False, tag='_kNN_K27_resid'),
-    'robustcolors': dict(estimator='kNN',     scale='robust_colors', resid=False, drop_wise=False, tag='_kNN_K27_robustcolors'),
-    'nowise':       dict(estimator='kNN',     scale='none',          resid=False, drop_wise=True,  tag='_kNN_K27_nowise'),
+    'base':         dict(estimator='kNN',     scale='none',          resid=False, drop_wise=False, label='sdss', tag='_kNN_K27_std'),
+    'full':         dict(estimator='kNN',     scale='full',          resid=False, drop_wise=False, label='sdss', tag='_kNN_K27_stdactual'),
+    'hgboost':      dict(estimator='hgboost', scale='none',          resid=False, drop_wise=False, label='sdss', tag='_hgboost'),
+    'resid':        dict(estimator='kNN',     scale='none',          resid=True,  drop_wise=False, label='sdss', tag='_kNN_K27_resid'),
+    'robustcolors': dict(estimator='kNN',     scale='robust_colors', resid=False, drop_wise=False, label='sdss', tag='_kNN_K27_robustcolors'),
+    'nowise':       dict(estimator='kNN',     scale='none',          resid=False, drop_wise=True,  label='sdss', tag='_kNN_K27_nowise'),
+    'desi':         dict(estimator='kNN',     scale='none',          resid=False, drop_wise=False, label='desi', tag='_kNN_K27_desi'),
 }
+
+LABEL_FILES = {
+    'sdss': '../data/quasars_sdss_clean_dr4.fits',
+    'desi': '../data/desi_quasars_clean_dr4.fits',
+}
+
+ZLABELS = {'sdss': 'z_sdss', 'desi': 'z_desi'}
 
 
 def main(variant='base'):
@@ -33,9 +41,10 @@ def main(variant='base'):
 
     v = VARIANTS[variant]
     save_tag_model = v['tag']
+    zlabel = ZLABELS[v['label']]
 
     fn_gaia = '../data/gaia_candidates_clean_dr4.fits'
-    fn_labeled = '../data/quasars_sdss_clean_dr4.fits'
+    fn_labeled = LABEL_FILES[v['label']]
 
     os.makedirs('../data/redshift_estimates', exist_ok=True)
     os.makedirs('../data/redshift_models', exist_ok=True)
@@ -46,7 +55,8 @@ def main(variant='base'):
 
     specphotoz.run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
                    redshift_estimator_name=v['estimator'], K=K, scale=v['scale'],
-                   predict_residual=v['resid'], drop_wise=v['drop_wise'])
+                   predict_residual=v['resid'], drop_wise=v['drop_wise'],
+                   zlabel=zlabel)
     specphotoz.combine_with_gaia_redshifts(fn_spz_labeled)
     specphotoz.combine_with_gaia_redshifts(fn_spz)
     print('done')

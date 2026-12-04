@@ -31,6 +31,7 @@ HGB = "#17becf"            # HGBoost
 RESID = "#d62728"          # kNN residual prediction
 ROBUST = "#bcbd22"         # kNN robust color-only scaling
 NOWISE = "#8c564b"         # kNN with WISE colors dropped
+DESI = "#cc5500"           # kNN trained on DESI spec-zs (burnt orange)
 
 
 def load_labeled(suffix):
@@ -67,6 +68,10 @@ def main():
     z_robust = align_z(robust, source_id)
     z_nowise = align_z(nowise, source_id)
 
+    # DESI-trained prediction for the SDSS sample (via full-catalog output)
+    desi_full = Table.read(f"{DATA}/redshift_estimates/redshifts_spz_dr4_kNN_K27_desi.fits", memmap=True)
+    z_desi_train = align_z(desi_full, source_id)
+
     # held-out test split (15%): rand_ints >= 0.85 * N
     N = len(source_id)
     i_test = rand_ints >= int(0.85 * N)
@@ -80,6 +85,7 @@ def main():
         ("kNN $z$ (residual)", z_resid, RESID, 1.5),
         ("kNN $z$ (robust colors)", z_robust, ROBUST, 1.5),
         ("kNN $z$ (no WISE)", z_nowise, NOWISE, 1.5),
+        ("kNN $z$ (DESI-trained)", z_desi_train, DESI, 1.5),
         ("kNN $z$ (raw)", z_raw, KNN, 1.5),
     ]
 
@@ -116,6 +122,47 @@ def main():
     plt.close(fig)
 
     print(f"wrote {PLOTS}/redshift_checks_testset.png")
+
+    # ---- full-catalog redshift distribution: SDSS-trained vs DESI-trained ----
+    std_full = Table.read(f"{DATA}/redshift_estimates/redshifts_spz_dr4_kNN_K27_std.fits", memmap=True)
+    desi_full2 = Table.read(f"{DATA}/redshift_estimates/redshifts_spz_dr4_kNN_K27_desi.fits", memmap=True)
+    z_std_f = np.asarray(std_full["redshift_spz"], dtype=float)
+    z_desi_f = np.asarray(desi_full2["redshift_spz"], dtype=float)
+    g_f = np.asarray(std_full["phot_g_mean_mag"], dtype=float)
+    cut_f = (g_f < 20.5) & np.isfinite(z_std_f) & np.isfinite(z_desi_f)
+
+    bins = np.linspace(0, 6.5, 100)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.hist(z_std_f[cut_f], bins=bins, histtype="step", color=QUAIA, lw=2.5,
+            density=True, label="$z_{quaia}$ (SDSS-trained)")
+    ax.hist(z_desi_f[cut_f], bins=bins, histtype="step", color=DESI, lw=2.5,
+            density=True, label="$z_{quaia}$ (DESI-trained)")
+    ax.set_xlabel("redshift $z$")
+    ax.set_ylabel("normalized number ($G < 20.5$)")
+    ax.set_xlim(0, 6.2)
+    ax.set_title("Full-catalog redshift distribution — SDSS vs DESI training")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(f"{PLOTS}/redshift_checks_full_zdist.png", dpi=130)
+    plt.close(fig)
+    print(f"wrote {PLOTS}/redshift_checks_full_zdist.png")
+
+    # ---- scatter: DESI-trained vs SDSS-trained z_quaia ----
+    fig, ax = plt.subplots(figsize=(7, 7))
+    h = ax.hist2d(z_std_f[cut_f], z_desi_f[cut_f], bins=200,
+                  range=[[0, 6.2], [0, 6.2]], cmap="magma",
+                  norm=matplotlib.colors.LogNorm())
+    ax.plot([0, 6.2], [0, 6.2], color="white", lw=1, ls="--")
+    ax.set_xlabel("$z_{quaia}$ (SDSS-trained)")
+    ax.set_ylabel("$z_{quaia}$ (DESI-trained)")
+    ax.set_xlim(0, 6.2)
+    ax.set_ylim(0, 6.2)
+    ax.set_title("DESI-trained vs SDSS-trained $z_{quaia}$")
+    fig.colorbar(h[3], ax=ax, label="log density")
+    fig.tight_layout()
+    fig.savefig(f"{PLOTS}/redshift_checks_scatter.png", dpi=130)
+    plt.close(fig)
+    print(f"wrote {PLOTS}/redshift_checks_scatter.png")
 
 
 if __name__ == "__main__":
