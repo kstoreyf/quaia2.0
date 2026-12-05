@@ -1,6 +1,7 @@
 # mine
 data/
 2023-10-08_paper_figures.ipynb
+docs/plots/plots_unused/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
