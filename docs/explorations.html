@@ -73,6 +73,7 @@
     <a class="tab" href="index.html">Quaia 2.0.0</a>
     <a class="tab active" href="explorations.html">Explorations</a>
     <a class="tab" href="data.html">Data</a>
+    <a class="tab" href="spherex.html">SPHEREx × Quaia</a>
   </nav>
 
   <h2 class="page-title">Explorations</h2>
@@ -214,13 +215,17 @@
     <p>
       The spectra come from the <code>XpContinuousMeanSpectrum</code> table,
       which stores each spectrum as coefficients of a B-spline basis (51 bases
-      for BP, 55 for RP) rather than a direct flux array. Coefficients were
+      for BP, 55 for RP) rather than a direct flux array. The coefficients were
       matched to the catalog <code>source_id</code>s and converted with
       <code>gaiaxpy.calibrate(release="dr4", input_correction=True)</code>,
-      merging BP and RP into a single spectrum per source. G magnitudes and
-      redshifts are from the Quaia 2.0.0 catalog
-      (<code>phot_g_mean_mag</code>, <code>redshift_quaia</code>). Code:
-      <code>code/make_xp_spectra_plot.py</code>.
+      merging BP and RP into a single spectrum per source; the result is cached
+      as pre-calibrated flux in the catalog <code>quaia2.0_xp_flux.h5</code>
+      (see <a href="data.html">Data</a>). The figure above is drawn directly
+      from that catalog, plotting each source's calibrated flux array against
+      the shared 685-bin wavelength grid (336&ndash;1020&nbsp;nm) &mdash; no
+      re-calibration at plot time. G magnitudes and redshifts are from the
+      Quaia 2.0.0 catalog (<code>phot_g_mean_mag</code>,
+      <code>redshift_quaia</code>). Code: <code>code/make_xp_spectra_plot.py</code>.
     </p>
   </section>
 

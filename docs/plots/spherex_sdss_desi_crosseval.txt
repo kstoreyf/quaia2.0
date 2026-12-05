@@ -1,0 +1,5 @@
+model_trained	truth	outlier>0.01	outlier>0.1	outlier>0.2	sigmaNMAD	bias
+sdss	sdss	0.1295	0.0339	0.0176	0.0052	-0.0005
+desi	sdss	0.1265	0.0333	0.0173	0.0051	-0.0016
+sdss	desi	0.1356	0.0320	0.0152	0.0049	0.0012
+desi	desi	0.1301	0.0301	0.0144	0.0048	-0.0000

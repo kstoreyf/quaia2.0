@@ -1,0 +1,11 @@
+model	outlier>0.01	outlier>0.1	outlier>0.2	sigmaNMAD	bias
+Gaia $z_{qsoc}$	0.1220	0.0525	0.0438	0.0047	0.0003
+fiducial kNN (base)	0.1301	0.0301	0.0144	0.0048	-0.0000
++ $z_{\rm SPHEREx}$ feature	0.1268	0.0170	0.0075	0.0048	-0.0000
++ $z_{\rm SPHEREx}$ + flag	0.1288	0.0179	0.0066	0.0048	-0.0001
++ gated $z_{\rm SPHEREx}$ + flag	0.1236	0.0227	0.0098	0.0048	-0.0001
++ $z_{\rm SPHEREx}$, no WISE	0.1210	0.0216	0.0151	0.0048	0.0003
+override (supersede)	0.0968	0.0219	0.0110	0.0035	0.0016
+agreement blend (base fallback)	0.0582	0.0281	0.0135	0.0027	-0.0001
+agreement blend (raw, 0.1/0.15)	0.0575	0.0153	0.0077	0.0029	-0.0002
+3-way consensus vote	0.1026	0.0181	0.0074	0.0046	-0.0001

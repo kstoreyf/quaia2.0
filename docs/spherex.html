@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quaia 2.0 — SPHEREx × Quaia</title>
+  <style>
+    :root {
+      --fg: #1a1a1a;
+      --muted: #555;
+      --accent: #0b5fff;
+      --bg: #ffffff;
+      --rule: #e5e5e5;
+      --code-bg: #f5f5f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--fg);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    header { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; padding-bottom: 0.5rem; }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.75rem; }
+    header p { margin: 0; color: var(--muted); }
+    .page-title { font-size: 1.4rem; margin: 0 0 0.25rem; border-bottom: none; padding-bottom: 0; }
+    .subtitle { color: var(--muted); margin: 0 0 1.5rem; }
+    section { margin: 2.5rem 0; }
+    h2 { font-size: 1.25rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.4rem; }
+    h2 a, h1 a { color: inherit; text-decoration: none; }
+    h3 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+    figure { margin: 1.25rem 0; }
+    figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+    }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .gallery figure { margin: 0; }
+    .gallery img { max-width: 100%; }
+    p { margin: 0.75rem 0; }
+    code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
+    table { border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--rule); padding: 0.35rem 0.7rem; text-align: left; }
+    th { background: var(--code-bg); font-weight: 600; }
+    .toc { font-size: 0.95rem; }
+    .toc a { color: var(--accent); }
+    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; padding-bottom: 0.75rem; }
+    .tab { padding: 0.4rem 1.1rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; border: 1px solid var(--rule); border-radius: 999px; }
+    .tab.active { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .tab:hover { color: var(--accent); border-color: var(--accent); }
+    footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Quasars with Gaia DR4</h1>
+  </header>
+
+  <nav class="tabs">
+    <a class="tab" href="index.html">Quaia 2.0.0</a>
+    <a class="tab" href="explorations.html">Explorations</a>
+    <a class="tab" href="data.html">Data</a>
+    <a class="tab active" href="spherex.html">SPHEREx × Quaia</a>
+  </nav>
+
+  <h2 class="page-title">SPHEREx × Quaia</h2>
+  <p class="subtitle">SPHEREx template-scan redshifts against the Quaia 2.0 redshift for the G &lt; 20.0 sample.</p>
+
+  <p>
+    A collaborator ran a quick SPHEREx template redshift scan on the Quaia 2.0
+    <code>G &lt; 20.0</code> sample and produced two tables:
+    <code>quaia2.0_spherex_updated_redshifts.fits</code> and
+    <code>quaia2.0_spherex_updated_redshifts_SNR7.fits</code> (a more
+    conservative line-detection cut). Each table has one row per
+    <code>source_id</code> and gives the Quaia redshift
+    (<code>z_quaia</code>), the best-fit SPHEREx template redshift
+    (<code>z_spherex</code>), and a flag <code>use_spherex_z</code> indicating
+    whether the SPHEREx redshift should supersede the Quaia redshift (a
+    confident line detection unlikely to confuse emission lines). Code:
+    <code>code/make_spherex_xquaia_plots.py</code>.
+  </p>
+
+  <nav class="toc">
+    <strong>Contents</strong>
+    <ul>
+      <li><a href="#data">Data (G &lt; 20.0)</a></li>
+      <li><a href="#sample-comparison">Sample comparison</a></li>
+      <li><a href="#redshift-comparison">Redshift comparison</a></li>
+      <li><a href="#redshift-estimation-exploration">Redshift estimation exploration</a></li>
+      <li><a href="#sdss-desi-training">SDSS vs DESI training</a></li>
+    </ul>
+  </nav>
+
+  <section id="data">
+    <h2><a href="#data">Data (G&lt;20.0)</a></h2>
+    <p>
+      Both files are a single BINTABLE extension with 6 columns and
+      <strong>791,303</strong> rows:
+    </p>
+    <table>
+      <thead>
+        <tr><th>column</th><th>type</th><th>meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>source_id</code></td><td>int64</td><td>Gaia source identifier (join key)</td></tr>
+        <tr><td><code>ra</code></td><td>float64</td><td>right ascension (deg)</td></tr>
+        <tr><td><code>dec</code></td><td>float64</td><td>declination (deg)</td></tr>
+        <tr><td><code>z_quaia</code></td><td>float64</td><td>redshift from Quaia 2.0</td></tr>
+        <tr><td><code>z_spherex</code></td><td>float64</td><td>best-fit SPHEREx template redshift (<code>NaN</code> if no spectrum)</td></tr>
+        <tr><td><code>use_spherex_z</code></td><td>bool</td><td><code>True</code> &rarr; use <code>z_spherex</code> instead of <code>z_quaia</code></td></tr>
+      </tbody>
+    </table>
+    <p>
+      The selection rule (from the file header) sets
+      <code>use_spherex_z = True</code> when all of the following hold:
+      <code>line_snr / sqrt(s) &ge; 10</code> (main file) or
+      <code>&ge; 7</code> (SNR7 file), <code>dchi2_2nd / s &ge; 50</code>, and
+      <code>z_spherex &le; 5.5</code>, where
+      <code>s = chi2r</code> if <code>chi2r &gt; 5</code> else <code>1</code>.
+      The two files are otherwise identical; the SNR7 file flags
+      <strong>81,830</strong> more sources.
+    </p>
+    <p>
+      The table has exactly one row per source in the Quaia 2.0.0
+      <code>G &lt; 20.0</code> catalog (<code>quaia2.0.0_G20.0.fits</code>):
+      both contain <strong>791,303</strong> unique <code>source_id</code>s, and
+      the set difference is empty in both directions (0 sources missing from the
+      SPHEREx table, 0 extra). Of those, <strong>598,654</strong> have a
+      finite <code>z_spherex</code> (i.e. an actual spectrum), matching the
+      collaborator's "~600,000 spectra"; the remaining
+      <strong>192,649</strong> have <code>z_spherex = NaN</code> (no spectrum).
+    </p>
+  </section>
+
+  <section id="sample-comparison">
+    <h2><a href="#sample-comparison">Sample comparison</a></h2>
+    <figure>
+      <img src="plots/spherex_use_sky.png" alt="Sky map of use_spherex_z fraction">
+      <figcaption>Fraction of sources per pixel (1&deg; &times; 1&deg;) with
+      <code>use_spherex_z = True</code>, tracing the SPHEREx footprint
+      coverage.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/spherex_G_dist.png" alt="G magnitude distribution of sources with vs without a SPHEREx spectrum">
+      <figcaption><code>G</code>-magnitude distribution of sources with a SPHEREx
+      spectrum (purple) vs without (grey), step histograms on a log scale. The
+      no-spectrum sources are systematically fainter.</figcaption>
+    </figure>
+  </section>
+
+  <section id="redshift-comparison">
+    <h2><a href="#redshift-comparison">Redshift comparison</a></h2>
+    <div class="gallery">
+      <figure>
+        <img src="plots/spherex_z_compare.png" alt="SPHEREx vs Quaia redshift 2-D density">
+        <figcaption>SPHEREx template redshift vs Quaia redshift for the
+        <code>598,654</code> spectra (2-D density, log scale), with the
+        one-to-one line.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/spherex_z_compare_flag.png" alt="SPHEREx vs Quaia redshift with use_spherex_z flagged">
+        <figcaption>The same comparison, highlighting
+        <code>use_spherex_z = True</code> (purple) vs not used (grey).</figcaption>
+      </figure>
+    </div>
+    <p>
+      The bulk of the spectra track the one-to-one line closely, with a tight
+      core and a sparse cloud of catastrophic outliers. The flagged
+      (<code>use_spherex_z = True</code>) sources populate the diagonal, while
+      the unflagged sources account for most of the off-diagonal scatter.
+    </p>
+
+  <section id="differences">
+    <figure>
+      <img src="plots/spherex_dz_hist.png" alt="Histogram of SPHEREx minus Quaia redshift difference">
+      <figcaption>Difference <code>(z_spherex &minus; z_quaia) / (1 + z_quaia)</code>,
+      split by the <code>use_spherex_z</code> flag (purple = used, grey = not
+      used), log-scale step histogram.</figcaption>
+    </figure>
+    <p>
+      For the <code>280,685</code> flagged spectra, the agreement is excellent:
+      a median <code>|&Delta;z|/(1+z)</code> of <strong>0.0037</strong> and
+      <code>&sigma;<sub>NMAD</sub> = 0.0055</code>, with only 14.3% of
+      differences above 0.01 and 4.3% above 0.1. The unflagged spectra are far
+      more scattered (median 0.0055, but 29.5% / 14.3% above 0.01 / 0.1), which
+      is expected — those are precisely the spectra where the line detection was
+      not confident enough to override Quaia.
+    </p>
+    <table>
+      <thead>
+        <tr><th>subset</th><th>N</th><th>median |&Delta;z|/(1+z)</th><th>mean |&Delta;z|/(1+z)</th><th>&gt;0.01</th><th>&gt;0.1</th><th>&gt;0.2</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>use_spherex_z = True</code></td><td>280,685</td><td>0.0037</td><td>0.0203</td><td>14.3%</td><td>4.3%</td><td>2.3%</td></tr>
+        <tr><td><code>use_spherex_z = False</code></td><td>317,969</td><td>0.0055</td><td>0.1434</td><td>29.5%</td><td>14.3%</td><td>11.6%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="distributions">
+    <figure>
+      <img src="plots/spherex_zdist.png" alt="Redshift distribution of Quaia vs SPHEREx">
+      <figcaption>Normalized step histogram of the redshift: <code>z_quaia</code>
+      for all sources (black) vs <code>z_spherex</code> for the flagged sources
+      (purple).</figcaption>
+    </figure>
+    <p>
+      The two distributions are very similar, with medians of
+      <code>z_quaia = 1.465</code> (all) and <code>z_spherex = 1.484</code>
+      (used), confirming there is no strong selection on redshift from the
+      flag.
+    </p>
+  </section>
+
+  </section>
+
+  <section id="redshift-estimation-exploration">
+    <h2><a href="#redshift-estimation-exploration">Redshift estimation exploration</a></h2>
+    <p>
+      We reran the fiducial kNN spec-photoz on the <code>G &lt; 20.0</code>
+      sample only (a fresh 70/15/15 train/val/test split on the 123,939
+      SDSS-labeled G &lt; 20 sources), to get a clean benchmark, and then tested
+      several ways of folding SPHEREx redshifts into the estimator, trained on
+      both SDSS and DESI spectroscopic redshifts. All models are K = 27, no
+      feature scaling. Code:
+      <code>code/run/run_spherex_z.py</code>,
+      <code>code/make_spherex_z_plots.py</code>.
+    </p>
+    <p>
+      <strong>Sources without a SPHEREx spectrum.</strong> About
+      <strong>192,649</strong> of the 791,303 G &lt; 20 sources (24%) have no
+      SPHEREx spectrum (<code>z_spherex = NaN</code>), so SPHEREx cannot improve
+      them. We handle these in two places: in the kNN, the
+      <code>z_spherex</code> feature falls back to <code>z_qsoc</code>, keeping
+      the training set complete; and in the final <code>z_queerexia</code>
+      agreement blend, the weight on <code>z_spherex</code> is zeroed, so
+      <code>z_queerexia</code> reverts to the kNN redshift
+      (<code>z_quaia</code>). The result is that <code>z_queerexia</code> is
+      finite for every G &lt; 20 source &mdash; the SPHEREx-improved blend where a
+      spectrum exists, and the plain kNN where it does not.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>estimate</th>
+          <th><code>z</code> as kNN feature(s)</th>
+          <th>post-kNN combination</th>
+          <th colspan="3">SDSS test (18,591)</th>
+          <th colspan="3">DESI test (27,935)</th>
+        </tr>
+        <tr>
+          <th></th><th></th><th></th>
+          <th>&gt;0.01</th><th>&gt;0.1</th><th>&gt;0.2</th>
+          <th>&gt;0.01</th><th>&gt;0.1</th><th>&gt;0.2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>z_qsoc</code> &mdash; Gaia spectrophotometric redshift</td>
+          <td>&mdash;</td><td>&mdash;</td>
+          <td>12.3%</td><td>5.6%</td><td>4.8%</td>
+          <td>12.2%</td><td>5.3%</td><td>4.4%</td>
+        </tr>
+        <tr>
+          <td><code>z_quaia</code> &mdash; fiducial kNN redshift</td>
+          <td><code>z_qsoc</code></td>
+          <td>blend kNN output toward <code>z_qsoc</code> (0.05/0.1)</td>
+          <td>13.0%</td><td>3.4%</td><td>1.8%</td>
+          <td>13.0%</td><td>3.0%</td><td>1.4%</td>
+        </tr>
+        <tr>
+          <td><code>z_spherex</code> &mdash; SPHEREx template redshift (alone)</td>
+          <td>&mdash;</td><td>&mdash;</td>
+          <td>7.1%</td><td>5.5%</td><td>5.2%</td>
+          <td>6.8%</td><td>5.2%</td><td>5.0%</td>
+        </tr>
+        <tr>
+          <td><code>z_spherex</code> added as a kNN feature</td>
+          <td><code>z_qsoc</code> + <code>z_spherex</code></td>
+          <td>blend kNN output toward <code>z_qsoc</code> (0.05/0.1)</td>
+          <td>12.6%</td><td>2.1%</td><td>1.0%</td>
+          <td>12.7%</td><td>1.7%</td><td>0.8%</td>
+        </tr>
+        <tr>
+          <td><code>z_spherex</code> where <code>use_spherex_z</code> is set</td>
+          <td><code>z_qsoc</code></td>
+          <td>blend toward <code>z_qsoc</code>, then adopt <code>z_spherex</code> where flagged</td>
+          <td>9.9%</td><td>2.6%</td><td>1.6%</td>
+          <td>9.7%</td><td>2.2%</td><td>1.1%</td>
+        </tr>
+        <tr>
+          <td><strong><code>z_queerexia</code></strong> &mdash; two-step agreement combination</td>
+          <td><code>z_qsoc</code> + <code>z_spherex</code></td>
+          <td>blend toward <code>z_qsoc</code>, then toward <code>z_spherex</code> where they agree (0.1/0.15)</td>
+          <td><strong>6.0%</strong></td><td><strong>1.9%</strong></td><td><strong>1.1%</strong></td>
+          <td><strong>5.8%</strong></td><td><strong>1.5%</strong></td><td><strong>0.8%</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>The best combination is <code>z_queerexia</code> &mdash; a two-step
+      agreement blend.</strong> Start from the kNN (with both <code>z_qsoc</code>
+      and <code>z_spherex</code> as features), blend toward <code>z_qsoc</code>
+      with the pipeline's existing <code>combine_with_gaia_redshifts</code>, then
+      blend toward <code>z_spherex</code> with an agreement gate: use
+      <code>z_spherex</code> where it agrees with the kNN (within 10%), fall back
+      where they disagree (beyond 15%), linear in between. The 10%/15% gates are
+      deliberately loose &mdash; they are not meant to find exact agreement, only
+      to separate catastrophically-wrong line identifications (tens of % away)
+      from the ~0.5% normal scatter, so their exact values are unimportant
+      (0.08&ndash;0.12 all perform equivalently). This trusts the precise
+      SPHEREx redshift only when an independent estimate confirms it, so it wins
+      on both precision <em>and</em> catastrophic outliers. Using
+      <code>z_spherex</code> as a feature fixes the catastrophic tail but not
+      precision; adopting <code>z_spherex</code> where flagged fixes precision but
+      not the tail; the two-step blend captures both. Also explored
+      and not better: gating the feature by the flag, adding the flag as a
+      feature, dropping the WISE colors, and flat or smooth three-way votes
+      &mdash; the two-step chain wins because its fallback is never the noisiest
+      input.
+    </p>
+    <figure>
+      <img src="plots/spherex_z_est_zdist_desi.png" alt="Redshift distribution of the whole G < 20 sample, with the full DESI spec-z distribution">
+      <figcaption>Redshift distribution of the whole <code>G &lt; 20</code> sample
+      (step histograms, raw counts): <code>z_qsoc</code> (grey),
+      <code>z_quaia</code> (black), <code>z_spherex</code> (blue), and
+      <code>z_queerexia</code> (deep magenta).</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/spherex_z_est_scatter_desi.png" alt="Estimated redshift vs DESI for z_quaia, z_spherex, and z_queerexia">
+      <figcaption>Estimated redshift vs DESI <code>z_spec</code> (2-D density, log
+      scale), from left to right: <code>z_quaia</code>, <code>z_spherex</code>,
+      and <code>z_queerexia</code>, with the one-to-one line.</figcaption>
+    </figure>
+    <figure>
+      <img src="plots/spherex_z_est_outlier_vs_G_desi.png" alt="Outlier fraction vs cumulative G limit for z_quaia, z_spherex, and z_queerexia">
+      <figcaption>Outlier fraction vs cumulative G limit, side-by-side panels for
+      <code>0.01</code> (left) and <code>0.1</code> (right): <code>z_quaia</code>
+      (black), <code>z_spherex</code> (blue), and <code>z_queerexia</code> (deep
+      magenta).</figcaption>
+    </figure>
+  </section>
+
+  <section id="sdss-desi-training">
+    <h2><a href="#sdss-desi-training">SDSS vs DESI training</a></h2>
+    <p>
+      How much does the choice of spectroscopic training set matter? First,
+      compare the two truth sets directly; then cross-evaluate the two fiducial
+      kNN models against <em>both</em> truths. Code:
+      <code>code/make_spherex_sdss_desi.py</code>.
+    </p>
+    <p>
+      For the 116,163 sources with both an SDSS and a DESI spec-z
+      (104,905 at <code>G &lt; 20.5</code>), the two surveys agree extremely
+      well: only <strong>0.56%</strong> differ by more than 0.01 in
+      <code>|&Delta;z|/(1+z)</code>, <strong>0.14%</strong> by more than 0.1, with
+      <code>&sigma;<sub>NMAD</sub> = 0.0008</code> and a bias of &minus;0.0002.
+      This near-agreement sets the floor on how different a model trained on one
+      survey could possibly be from one trained on the other.
+    </p>
+    <div class="gallery two">
+      <figure>
+        <img src="plots/spherex_sdss_desi_z_compare.png" alt="SDSS vs DESI spectroscopic redshifts">
+        <figcaption><code>z_desi</code> vs <code>z_sdss</code> (2-D density) for the
+        G &lt; 20.5 overlap.</figcaption>
+      </figure>
+      <figure>
+        <img src="plots/spherex_sdss_desi_dz_hist.png" alt="SDSS vs DESI redshift residual">
+        <figcaption>Residual <code>(z_desi &minus; z_sdss)/(1+z_sdss)</code>, log
+        scale.</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="plots/spherex_sdss_desi_inconsist_vs_G.png" alt="SDSS vs DESI inconsistency vs G">
+      <figcaption>Fraction of sources where the two spec-z disagree by more than
+      a threshold, as a function of the cumulative G limit. The two surveys stay
+      consistent at all magnitudes.</figcaption>
+    </figure>
+
+    <p>
+      The two fiducial models (SDSS-trained and DESI-trained, G &lt; 20) evaluated
+      against <em>both</em> truth sets. The diagonal cells (a model evaluated on
+      its own training survey) are tautological &mdash; they will flatter the
+      model &mdash; so the <em>off-diagonal</em> cells are the honest comparison:
+      each model is graded on a survey it was never trained on.
+    </p>
+    <table>
+      <thead>
+        <tr><th>model \ truth</th><th>outlier &gt;0.1 vs <code>z_sdss</code></th><th>outlier &gt;0.1 vs <code>z_desi</code></th><th>outlier &gt;0.2 vs <code>z_sdss</code></th><th>outlier &gt;0.2 vs <code>z_desi</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>SDSS-trained</td><td>3.4% (own)</td><td>3.2%</td><td>1.8% (own)</td><td>1.5%</td></tr>
+        <tr><td>DESI-trained</td><td>3.3%</td><td>3.0% (own)</td><td>1.7%</td><td>1.4% (own)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The two models are essentially interchangeable: cross-grading each against
+      the other survey's truth changes the outlier fraction by less than 0.2
+      percentage points at every threshold. This is exactly what the near-perfect
+      SDSS&ndash;DESI spec-z agreement above predicts &mdash; because the two
+      training labels agree to &lt;0.2%, the models built on them cannot differ
+      by much. In other words, the "DESI-trained is better" impression one gets
+      from evaluating it against <code>z_desi</code> is indeed tautological: it is
+      not that DESI-trained models are intrinsically superior, but that each
+      model looks best against its own survey's redshifts, and the two surveys
+      simply agree so well that the difference is negligible.
+    </p>
+  </section>
+
+  <footer>
+    Updated on <span id="updated">—</span>. Generated by the Quaia 2.0 pipeline.
+  </footer>
+
+</div>
+<script>
+  document.getElementById("updated").textContent = new Date(document.lastModified).toLocaleDateString();
+</script>
+</body>
+</html>

@@ -37,6 +37,7 @@ def tabs(active):
         f'<a{cls("docs")} href="/">Quaia 2.0.0</a>'
         f'<a{cls("explorations")} href="/explorations.html">Explorations</a>'
         f'<a{cls("data")} href="/data.html">Data</a>'
+        f'<a{cls("spherex")} href="/spherex.html">SPHEREx × Quaia</a>'
         f'<a{cls("plots")} href="/plots">All plots</a>'
         "</nav>"
     )
@@ -94,13 +95,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-        elif self.path in ("/", "/index.html", "/data.html", "/explorations.html"):
+        elif self.path in ("/", "/index.html", "/data.html", "/explorations.html", "/spherex.html"):
             if self.path in ("/", "/index.html"):
                 fn = "index.html"
             elif self.path == "/data.html":
                 fn = "data.html"
-            else:
+            elif self.path == "/explorations.html":
                 fn = "explorations.html"
+            else:
+                fn = "spherex.html"
             body = local_html(fn).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")

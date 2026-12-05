@@ -27,6 +27,7 @@ FILES=(
   desi_qso_xgaia_dr4.fits
   quaia2.0.0_G20.0.fits
   quaia2.0.0_G20.5.fits
+  quaia2.0.1_G20.0.fits
   selfuncs/selection_function2.0.0_NSIDE64_G20.0.fits
   selfuncs/selection_function2.0.0_NSIDE64_G20.5.fits
   selfuncs/selection_function2.0.0_NSIDE64_G20.0_zbin0.fits

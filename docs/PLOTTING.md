@@ -8,6 +8,7 @@ Check this file before making any new plot.
 |----------|-------|-----|
 | Gaia     | black | `#000000` |
 | DESI     | burnt orange | `#cc5500` |
+| SPHEREx  | purple | `#9c27b0` |
 
 - Anything representing **Gaia** data (candidates, photometry, redshifts) → **black**.
 - Anything representing **DESI** data (spectra, spectroscopic redshifts, footprint) → **burnt orange** `#cc5500`.

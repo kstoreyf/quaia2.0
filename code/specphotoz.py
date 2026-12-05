@@ -66,7 +66,7 @@ def main():
 
 def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model, 
         redshift_estimator_name='kNN', K=27, scale='none', predict_residual=False,
-        drop_wise=False, zlabel='z_sdss'):
+        drop_wise=False, zlabel='z_sdss', extra_features=None):
 
     rng = default_rng()
 
@@ -138,6 +138,8 @@ def run(fn_gaia, fn_labeled, fn_spz, fn_spz_labeled, fn_model,
         elif prev_mode=='add':
             print(f"Adding SPZ from prev estimate to features {prev_tag}")
             feature_keys.append(spz_prev_name)
+    if extra_features is not None:
+        feature_keys = feature_keys + list(extra_features)
     print('feature keys:', feature_keys)
 
     color_cols = [i for i, k in enumerate(feature_keys)
