@@ -98,38 +98,25 @@ def main():
     zmin, zmax = 0.0, 6.5
     bins = np.linspace(zmin, zmax, 66)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5.2))
+    fig, ax = plt.subplots(figsize=(8, 5.2))
 
-    ax1.hist(
-        z3f, bins=bins, histtype="step", lw=2.0, color="#d1495b",
+    # Both populations are Gaia data -> black, distinguished by linestyle.
+    ax.hist(
+        z3f, bins=bins, histtype="step", lw=2.0, color="#000000", linestyle="--",
         label=f"DR3 (N = {n3:,})",
     )
-    ax1.hist(
-        z4f, bins=bins, histtype="step", lw=2.0, color="#0072b2",
+    ax.hist(
+        z4f, bins=bins, histtype="step", lw=2.0, color="#000000", linestyle="-",
         label=f"DR4 (N = {n4:,})",
     )
-    ax1.set_yscale("log")
-    ax1.set_xlabel("Redshift $z_\\mathrm{QSOC}$")
-    ax1.set_ylabel("Number of candidates")
-    ax1.set_title("Redshift distribution")
-    ax1.legend(frameon=False, fontsize=10)
-    ax1.set_xlim(zmin, zmax)
+    ax.set_yscale("log")
+    ax.set_xlabel("Redshift $z_\\mathrm{QSOC}$")
+    ax.set_ylabel("Number of candidates")
+    ax.set_title("Redshift distribution")
+    ax.legend(frameon=False, fontsize=10)
+    ax.set_xlim(zmin, zmax)
 
-    labels = ["DR3 only", "Overlap", "DR4 only"]
-    counts = [n3_only, n_overlap, n4_only]
-    colors = ["#d1495b", "#8a5aa0", "#0072b2"]
-    bars = ax2.bar(labels, counts, color=colors, edgecolor="black", lw=0.6)
-    for b, c in zip(bars, counts):
-        ax2.text(
-            b.get_x() + b.get_width() / 2, b.get_height(),
-            f"{c:,}", ha="center", va="bottom", fontsize=10,
-        )
-    ax2.set_ylabel("Number of candidates")
-    ax2.set_title(f"Source-level overlap\n({method})")
-    ax2.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
-
-    fig.suptitle("Gaia quasar candidates: DR3 vs DR4", fontsize=14, y=0.99)
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.tight_layout()
 
     out_png = f"{OUT}/dr3_dr4_candidates_comparison.png"
     fig.savefig(out_png, dpi=150, bbox_inches="tight")

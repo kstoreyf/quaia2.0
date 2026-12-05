@@ -80,18 +80,62 @@
   <p class="subtitle">Cross-matches and spectra beyond the core Quaia 2.0.0 pipeline.</p>
 
   <p>
-    Analyses that sit outside the core Quaia 2.0.0 pipeline: spectroscopic
-    cross-matches against SDSS and DESI, and the Gaia DR4 XP spectra sample.
+    Analyses that sit outside the core Quaia 2.0.0 pipeline: a comparison of
+    the DR3 and DR4 quasar candidates, spectroscopic cross-matches against SDSS
+    and DESI, and the Gaia DR4 XP spectra sample.
   </p>
 
   <nav class="toc">
     <strong>Contents</strong>
     <ul>
+      <li><a href="#dr3-dr4-candidates">DR3 vs DR4 quasar candidates</a></li>
       <li><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></li>
       <li><a href="#desi-crossmatch">DESI DR1 cross-match</a></li>
       <li><a href="#xp-spectra-sample">XP spectra sample</a></li>
     </ul>
   </nav>
+
+  <section id="dr3-dr4-candidates">
+    <h2><a href="#dr3-dr4-candidates">DR3 vs DR4 quasar candidates</a></h2>
+    <p>
+      Comparison of the Gaia quasar candidate tables between DR3
+      (<code>gaia_dr3_qso_candidates.fits.gz</code>, the DR3
+      <code>gaiadr3.qso_candidates</code> JOIN <code>gaia_source</code> result)
+      and DR4 (<code>gaia_dr4_qso_candidates.fits</code>, the raw
+      <code>gaiadr4.qso_candidates</code> table). Code:
+      <code>code/compare_dr3_dr4_candidates.py</code>.
+    </p>
+    <p>
+      <strong>Cross-matching note:</strong> Gaia <code>source_id</code> is not
+      stable across data releases (identifiers can be merged, split, or
+      reassigned), so the DR3/DR4 overlap is computed from the
+      <code>gaiadr4.dr3_neighbourhood</code> table (probable matches) rather
+      than a raw <code>source_id</code> intersection. See
+      <code>queries/dr3_neighbourhood.sql</code>.
+    </p>
+    <figure>
+      <img src="plots/dr3_dr4_candidates_comparison.png" alt="Redshift distribution of the DR3 and DR4 quasar candidates" style="max-width: 60%;">
+      <figcaption>Redshift distribution (<code>redshift_qsoc</code>) of the DR3
+      (dashed) and DR4 (solid) quasar candidates.</figcaption>
+    </figure>
+    <table>
+      <thead>
+        <tr><th>Quantity</th><th>Count</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>DR3 candidates</td><td>6,649,162</td></tr>
+        <tr><td>DR4 candidates</td><td>5,370,820</td></tr>
+        <tr><td>Overlap (<code>dr3_neighbourhood</code>, probable match)</td><td>2,264,916</td></tr>
+        <tr><td>DR3 only</td><td>4,384,246</td></tr>
+        <tr><td>DR4 only</td><td>3,105,904</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The redshift distributions are broadly similar, though DR4 reports
+      slightly more low-redshift candidates and a somewhat different
+      normalization.
+    </p>
+  </section>
 
   <section id="sdss-crossmatch">
     <h2><a href="#sdss-crossmatch">SDSS DR16Q cross-match</a></h2>

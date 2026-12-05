@@ -94,7 +94,6 @@
     <strong>Contents</strong>
     <ul>
       <li><a href="#qso-candidates-overview">QSO candidates overview</a></li>
-      <!-- <li><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></li> -->
       <li><a href="#catalog-superset">Gaia-unWISE superset</a></li>
       <li><a href="#decontamination">Decontamination</a></li>
       <li><a href="#redshift-estimation">Redshift estimation</a></li>
@@ -454,39 +453,6 @@
       plane and Magellanic-cloud avoidance are visible.</figcaption>
     </figure>
   </section>
-
-  <!--
-  <section id="dr3-dr4-candidates">
-    <h2><a href="#dr3-dr4-candidates">DR3 vs DR4 candidates</a></h2>
-    <p>
-      Comparison of the Gaia quasar candidate tables between DR3
-      (<code>gaia_dr3_qso_candidates.fits.gz</code>, the DR3
-      <code>gaiadr3.qso_candidates</code> JOIN <code>gaia_source</code> result)
-      and DR4 (<code>gaia_dr4_qso_candidates.fits</code>, the raw
-      <code>gaiadr4.qso_candidates</code> table).
-    </p>
-    <p>
-      <strong>Cross-matching note:</strong> Gaia <code>source_id</code> is not
-      stable across data releases (identifiers can be merged, split, or
-      reassigned), so the DR3/DR4 overlap is computed from the
-      <code>gaiadr4.dr3_neighbourhood</code> table rather than a raw
-      <code>source_id</code> intersection. See
-      <code>queries/dr3_neighbourhood.sql</code>.
-    </p>
-    <figure>
-      <img src="plots/dr3_dr4_candidates_comparison.png" alt="DR3 vs DR4 quasar candidates redshift distributions and source-level overlap">
-      <figcaption>Figure 4. Redshift distribution (left) and source-level overlap
-      (right) for the DR3 and DR4 quasar candidate tables.</figcaption>
-    </figure>
-    <p>
-      <strong>Counts:</strong> DR3 has <code>6,649,162</code> candidates and DR4
-      has <code>5,370,820</code>. The overlap shown is derived from
-      <code>dr3_neighbourhood</code> (see the note above); the redshift
-      distributions are broadly similar, though DR4 reports slightly more
-      low-redshift candidates and a somewhat different normalization.
-    </p>
-  </section>
-  -->
 
   <section id="selection-function">
     <h2><a href="#selection-function">Selection function</a></h2>
