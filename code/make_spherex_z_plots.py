@@ -26,6 +26,7 @@ from matplotlib.lines import Line2D
 from astropy.table import Table
 
 DATA = "/scratch/users/kstoreyf/quaia2.0/data"
+DR3 = "/home/users/kstoreyf/gaia-quasars-lss/data"
 PLOTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                      "docs", "plots")
 
@@ -66,6 +67,34 @@ def load_labeled(label, feat):
     name = variant_name(feat, label)
     fn = f"{DATA}/redshift_estimates/redshifts_spz_labeled_dr4_G20_{name}.fits"
     return Table.read(fn, memmap=True)
+
+
+def load_quaia_v1_z(source_id):
+    """Return Quaia v1 (DR3) redshift_quaia aligned to DR4 source_id, NaN where
+    no probable DR4->DR3 match or the source is absent from the v1 catalog."""
+    xm = Table.read(f"{DATA}/dr3_neighbourhood_candidates-result.fits", memmap=True)
+    pm = np.asarray(xm["probable_match"], dtype=bool)
+    dr4 = np.asarray(xm["dr4_source_id"], dtype=np.int64)[pm]
+    dr3 = np.asarray(xm["dr3_source_id"], dtype=np.int64)[pm]
+    order = np.argsort(dr4)
+    dr4, dr3 = dr4[order], dr3[order]
+    idx = np.searchsorted(dr4, source_id)
+    idx = np.clip(idx, 0, len(dr4) - 1)
+    dr3_of = np.full(len(source_id), -1, dtype=np.int64)
+    matched = dr4[idx] == source_id
+    dr3_of[matched] = dr3[idx[matched]]
+
+    v1 = Table.read(f"{DR3}/quaia_G20.0.fits", memmap=True)
+    sid1 = np.asarray(v1["source_id"], dtype=np.int64)
+    z1 = np.asarray(v1["redshift_quaia"], dtype=np.float64)
+    order1 = np.argsort(sid1)
+    sid1, z1 = sid1[order1], z1[order1]
+    idx1 = np.searchsorted(sid1, dr3_of)
+    idx1 = np.clip(idx1, 0, len(sid1) - 1)
+    z_v1 = np.full(len(source_id), np.nan)
+    valid = (dr3_of >= 0) & (sid1[idx1] == dr3_of)
+    z_v1[valid] = z1[idx1[valid]]
+    return z_v1
 
 
 def analyze(label, make_plots=True):
@@ -183,43 +212,50 @@ def analyze(label, make_plots=True):
     ylims = [0.16, 0.06]
 
     model_lines = [
-        (r"$z_{\rm quaia}$", zs["base"], BASE),
-        (r"$z_{\rm spherex}$", z_spherex, SPHERE_ALONE),
-        (r"$z_{\rm queerexia}$", zs["agree_raw"], AGREE_RAW),
+        (r"$z_{\rm quaia}$", zs["base"], BASE, "-"),
+        (r"$z_{\rm spherex}$", z_spherex, SPHERE_ALONE, "-"),
+        (r"$z_{\rm queerexia}$", zs["agree_raw"], AGREE_RAW, "-"),
     ]
+    z_v1 = load_quaia_v1_z(source_id)
+    v1_line = (r"Quaia v1", z_v1, "#000000", "--")
 
     zt = z_truth[i_test]
     G_t = G[i_test]
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 6.0))
-    for ax, dz_thresh, ylim in zip(axes, dz_threshs, ylims):
-        for (mlabel, z_mod, mcolor) in model_lines:
-            dz = (z_mod[i_test] - zt) / (1 + zt)
-            finite = np.isfinite(dz)
-            f_out = np.array([np.mean(np.abs(dz[(G_t < Gm) & finite]) > dz_thresh)
-                              for Gm in G_maxs])
-            ax.plot(G_maxs, f_out, color=mcolor, lw=2)
-        ax.set_ylim(0, ylim)
-        ax.set_xlim(G_maxs.min(), G_maxs.max())
-        ax.set_xlabel("maximum G cut", fontsize=12)
-        ax.text(0.03, 0.93, rf"$dz_\mathrm{{thresh}}={dz_thresh}$",
-                transform=ax.transAxes, va="top", ha="left", fontsize=13)
-        ax.tick_params(labelsize=11)
+    def _draw(lines, fname):
+        fig, axes = plt.subplots(1, 2, figsize=(11, 6.0))
+        for ax, dz_thresh, ylim in zip(axes, dz_threshs, ylims):
+            for (mlabel, z_mod, mcolor, mls) in lines:
+                dz = (z_mod[i_test] - zt) / (1 + zt)
+                finite = np.isfinite(dz)
+                f_out = np.array([np.mean(np.abs(dz[(G_t < Gm) & finite]) > dz_thresh)
+                                  for Gm in G_maxs])
+                ax.plot(G_maxs, f_out, color=mcolor, ls=mls, lw=2)
+            ax.set_ylim(0, ylim)
+            ax.set_xlim(G_maxs.min(), G_maxs.max())
+            ax.set_xlabel("maximum G cut", fontsize=12)
+            ax.text(0.03, 0.93, rf"$dz_\mathrm{{thresh}}={dz_thresh}$",
+                    transform=ax.transAxes, va="top", ha="left", fontsize=13)
+            ax.tick_params(labelsize=11)
 
-    axes[0].set_ylabel("outlier fraction,\n"
-                       r"$f(|z-z_{\rm desi}|/(1+z_{\rm desi})>dz_{\rm thresh})$",
-                       fontsize=13)
-    fig.suptitle(f"Outlier fraction vs G — {tname} test set", fontsize=15)
+        axes[0].set_ylabel("outlier fraction,\n"
+                           r"$f(|z-z_{\rm desi}|/(1+z_{\rm desi})>dz_{\rm thresh})$",
+                           fontsize=13)
+        fig.suptitle(f"Outlier fraction vs G — {tname} test set", fontsize=15)
 
-    model_handles = [Line2D([], [], color=mcolor, lw=2) for (_, _, mcolor) in model_lines]
-    model_labels = [mlabel for (mlabel, _, _) in model_lines]
-    fig.legend(handles=model_handles, labels=model_labels, loc="lower center",
-               ncol=3, frameon=False, fontsize=12)
+        handles = [Line2D([], [], color=mcolor, ls=mls, lw=2)
+                   for (_, _, mcolor, mls) in lines]
+        labels = [mlabel for (mlabel, _, _, _) in lines]
+        fig.legend(handles=handles, labels=labels, loc="lower center",
+                   ncol=len(lines), frameon=False, fontsize=12)
 
-    fig.tight_layout(rect=[0, 0.08, 1, 0.95])
-    fig.savefig(f"{PLOTS}/spherex_z_est_outlier_vs_G{suf}.png", dpi=130)
-    plt.close(fig)
-    print(f"wrote {PLOTS}/spherex_z_est_outlier_vs_G{suf}.png")
+        fig.tight_layout(rect=[0, 0.08, 1, 0.95])
+        fig.savefig(fname, dpi=130)
+        plt.close(fig)
+        print(f"wrote {fname}")
+
+    _draw(model_lines, f"{PLOTS}/spherex_z_est_outlier_vs_G{suf}.png")
+    _draw(model_lines + [v1_line], f"{PLOTS}/spherex_z_est_outlier_vs_G_v1{suf}.png")
 
     return metrics
 
