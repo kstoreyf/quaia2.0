@@ -1,5 +1,10 @@
 # Agent instructions — quaia2.0
 
+## Committing
+
+**Do not `git commit` unless the user explicitly asks you to.** Make edits and
+leave them uncommitted; the user commits when they're ready.
+
 ## Worktrees: isolate non-trivial work
 
 This repo is often edited by multiple concurrent agent sessions. To avoid

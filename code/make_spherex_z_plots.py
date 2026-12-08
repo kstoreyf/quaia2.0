@@ -209,7 +209,7 @@ def analyze(label, make_plots=True):
     G = np.asarray(base["phot_g_mean_mag"], dtype=float)
     G_maxs = np.round(np.arange(18.0, 20.01, 0.1), 1)
     dz_threshs = [0.01, 0.1]
-    ylims = [0.16, 0.06]
+    ylims = [0.26, 0.10]
 
     model_lines = [
         (r"$z_{\rm quaia}$", zs["base"], BASE, "-"),
@@ -234,8 +234,7 @@ def analyze(label, make_plots=True):
             ax.set_ylim(0, ylim)
             ax.set_xlim(G_maxs.min(), G_maxs.max())
             ax.set_xlabel("maximum G cut", fontsize=12)
-            ax.text(0.03, 0.93, rf"$dz_\mathrm{{thresh}}={dz_thresh}$",
-                    transform=ax.transAxes, va="top", ha="left", fontsize=13)
+            ax.set_title(rf"$dz_\mathrm{{thresh}}={dz_thresh}$", fontsize=14)
             ax.tick_params(labelsize=11)
 
         axes[0].set_ylabel("outlier fraction,\n"
@@ -246,10 +245,10 @@ def analyze(label, make_plots=True):
         handles = [Line2D([], [], color=mcolor, ls=mls, lw=2)
                    for (_, _, mcolor, mls) in lines]
         labels = [mlabel for (mlabel, _, _, _) in lines]
-        fig.legend(handles=handles, labels=labels, loc="lower center",
-                   ncol=len(lines), frameon=False, fontsize=12)
+        axes[1].legend(handles=handles, labels=labels, loc="upper left",
+                       frameon=False, fontsize=11)
 
-        fig.tight_layout(rect=[0, 0.08, 1, 0.95])
+        fig.tight_layout(rect=[0, 0, 1, 0.95])
         fig.savefig(fname, dpi=130)
         plt.close(fig)
         print(f"wrote {fname}")
